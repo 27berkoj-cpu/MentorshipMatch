@@ -110,9 +110,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         
 
         if ($bookingSaved && $selectedMentor !== null) {
-            $emailScript = __DIR__ . '/../web app features/email.py';
+            $emailScript = __DIR__ . '/../web app features/session-notification.py';
             $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
             $recipientEmail = $_SESSION['user']['email'] ?? '';
+            $studentName = trim(
+                ($_SESSION['user']['first_name'] ?? '') . ' ' .
+                ($_SESSION['user']['last_name'] ?? '')
+            );
             
             if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
                 error_log('Unable to send booking email: the signed-in student has no valid email address.');
@@ -124,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                     $python,
                     $emailScript,
                     $recipientEmail,
+                    $studentName ?: 'Student',
                     trim($selectedMentor['first_name'] . ' ' . $selectedMentor['last_name']),
                     $sessionDate,
                     (string) $duration,
@@ -171,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             } elseif (!function_exists('proc_open')) {
                 error_log('Unable to notify mentor: PHP proc_open is unavailable.');
             } else {
-                $emailScript = __DIR__ . '/../web app features/email.py';
+                $emailScript = __DIR__ . '/../web app features/session-notification.py';
                 $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
                 $process = proc_open([
                     $python,

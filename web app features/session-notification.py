@@ -63,6 +63,7 @@ def send_email(msg):
 
 def automated_email(
     recipientEmail,
+    studentName,
     mentorName,
     sessionDateTime,
     duration,
@@ -82,7 +83,7 @@ def automated_email(
     msg['To'] = recipientEmail
     msg['Subject'] = subject
 
-    body = """Hello,
+    body = """Hello {},
 
 Your mentoring session has been successfully booked with the following details:
 
@@ -97,6 +98,7 @@ Thank you for using MentorshipMatch! We hope you have an awesome and educational
 
 Best regards,
 MentorshipMatch Team""".format(
+        studentName,
         mentorName,
         mentorCurrentCareer,
         mentorField,
@@ -174,8 +176,8 @@ if __name__ == '__main__':
         except (OSError, smtplib.SMTPException, ValueError) as error:
             print(f'Unable to send mentor booking notification: {error}', file=sys.stderr)
             sys.exit(1)
-    elif len(sys.argv) == 8:
-        # PHP supplies the student recipient, mentor, booking details, career, and field.
+    elif len(sys.argv) == 9:
+        # PHP supplies the student recipient and name, mentor, booking details, career, and field.
         try:
             automated_email(
                 sys.argv[1],
@@ -185,6 +187,7 @@ if __name__ == '__main__':
                 sys.argv[5],
                 sys.argv[6],
                 sys.argv[7],
+                sys.argv[8],
             )
         except (OSError, smtplib.SMTPException, ValueError) as error:
             print(f'Unable to send booking email: {error}', file=sys.stderr)
