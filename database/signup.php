@@ -29,7 +29,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $hash = password_hash($password, PASSWORD_DEFAULT);
 
     try {
-        $stmt = $db->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
+        $db_conn = new DBConn();
+        $conn = $db_conn -> get_connection();
+        $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
         $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
         $stmt->execute();
         $stmt->close();
