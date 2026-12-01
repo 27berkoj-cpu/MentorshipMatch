@@ -1,0 +1,52 @@
+<?php
+    require_once __DIR__. '/server.php';
+    class Field{
+        private int $id;
+        private string $field;
+
+        public function get_id(){
+            return $this -> id;
+        }
+        public function get_field(){
+            return $this -> field;
+        }
+
+        public function populate(int $field_id){
+            $db_conn = new DBConn();
+            $conn = $db_conn -> get_connection();
+            $sql = "SELECT * FROM mentorshipmatch.field where id = ?;";
+            $statement = $conn -> prepare($sql);
+            if($statement === false){
+                die("Error preparing statement: " . $conn->error);
+            }
+
+            $statement -> bind_param("i", $field_id);
+            $statement -> execute();
+            $result = $statement -> get_result();
+            if($row = $result -> fetch_assoc()){
+                $this -> id = $field_id;
+                $this -> field = $row['field'];
+            }
+            $statement -> close();
+            $result -> free_result();
+            $conn -> close();
+        }
+
+        public static function selectField(): array{
+            $table_array = [];
+            $sqlSelect = "SELECT * FROM mentorshipmatch.field;";
+            $db_conn = new DBConn();
+            $conn = $db_conn -> get_connection();
+            $result = SQL::sqlExec($sqlSelect, true);
+            while($row = $result -> fetch_assoc()){
+                $career = new Field();
+                $career -> populate($row['id']);
+                array_push($table_array, $career);
+            }
+            $conn -> close();
+            $result -> free_result();
+            $sqlSelect = "";
+            return $table_array;
+        }
+    }
+?>  
