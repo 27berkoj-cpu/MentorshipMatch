@@ -175,17 +175,11 @@ if ($action === 'signup') {
     try {
         if ($isStudent) {
             $query = $db->prepare(
-                'SELECT student_id AS id, first_name, last_name, email, password, aca_goal
-                 FROM studentstb
-                 WHERE email = ?
-                 LIMIT 1'
+                'SELECT * FROM studentstb WHERE email = ? LIMIT 1'
             );
         } else {
             $query = $db->prepare(
-                'SELECT mentor_id AS id, first_name, last_name, email, password, current_career, field
-                 FROM mentorstb
-                 WHERE email = ?
-                 LIMIT 1'
+                'SELECT * FROM mentorstb WHERE email = ? LIMIT 1'
             );
         }
         // Bind the email as a string so it is passed safely to the prepared statement.

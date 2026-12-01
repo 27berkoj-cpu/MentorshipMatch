@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS session_requests (
     student_id INT NOT NULL,
     mentor_id INT NOT NULL,
     session_datetime DATETIME NOT NULL,
-    duration SMALLINT UNSIGNED NOT NULL,
+    duration INT UNSIGNED NOT NULL,
     session_type varchar(45) NOT NULL,
     status varchar(45) NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
