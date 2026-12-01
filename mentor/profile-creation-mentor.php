@@ -1,7 +1,7 @@
 <?php
-    require_once __DIR__ . '/../database/server.php';
-    require_once __DIR__ . '/../database/field.php';
-    require_once __DIR__ . '/../database/sql.php';
+    require_once './database/server.php';
+    require_once './database/field.php';
+    require_once './database/sql.php';
     session_start();
     $user_id = $_SESSION['mentor_id'];
     
