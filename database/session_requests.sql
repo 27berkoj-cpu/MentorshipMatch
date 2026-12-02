@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS session_requests (
+    id INT NOT NULL AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    mentor_id INT NOT NULL,
+    session_datetime DATETIME NOT NULL,
+    duration INT UNSIGNED NOT NULL,
+    session_type varchar(45) NOT NULL,
+    status varchar(45) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_session_requests_student (student_id),
+    KEY idx_session_requests_mentor_created (mentor_id, created_at),
+    CONSTRAINT fk_session_requests_student
+        FOREIGN KEY (student_id) REFERENCES studentstb (student_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_session_requests_mentor
+        FOREIGN KEY (mentor_id) REFERENCES mentorstb (mentor_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+) 
