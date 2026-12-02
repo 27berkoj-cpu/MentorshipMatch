@@ -1,4 +1,5 @@
 <?php
+//ADDD COMMENTSSSSSSSSSSS
 declare(strict_types=1);
 
 require_once __DIR__ . '/session.php';
