@@ -10,6 +10,8 @@ if (
     header('Location: ../mainpages/login.html');
     exit;
 }
+$database = new DBConn();
+$db = $database->get_connection();
 // Get the mentor's ID from the session in order to get their requests from the database.
 $mentorId = (int) $_SESSION['user']['id'];
 $allowedStatuses = ['accepted' => 'Accept', 'declined' => 'Decline'];
