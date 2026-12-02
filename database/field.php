@@ -14,7 +14,7 @@
         public function populate(int $field_id){
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
-            $sql = "SELECT * FROM mentorshipmatch.field where id = ?;";
+            $sql = "SELECT * FROM mentorshipmatch.field where idfields = ?;";
             $statement = $conn -> prepare($sql);
             if($statement === false){
                 die("Error preparing statement: " . $conn->error);
@@ -40,7 +40,7 @@
             $result = SQL::sqlExec($sqlSelect, true);
             while($row = $result -> fetch_assoc()){
                 $career = new Field();
-                $career -> populate($row['id']);
+                $career -> populate($row['idfields']);
                 array_push($table_array, $career);
             }
             $conn -> close();
