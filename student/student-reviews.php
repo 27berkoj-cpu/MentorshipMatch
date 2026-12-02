@@ -10,7 +10,7 @@
         $comments = trim($_POST['comments'] ?? '');
         $conn -> begin_transaction();
         try{
-            $statement = $conn -> prepare("UPDATE mentorship.student_review SET student = ?, rating = ?, review_msg = ? WHERE id = ?");
+            $statement = $conn -> prepare("INSERT INTO mentorshipmatch.student_review(student_id, rating, review_msg) VALUES(?, ?, ?) WHERE mentor_id = ?");
             $statement -> bind_param("iis", $user_id, $rating, $comments, $mentor_id);
             $statement -> execute();
             $statement -> close();
