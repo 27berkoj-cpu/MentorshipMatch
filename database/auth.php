@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/server.php';
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/server.php';
 
 // Return the visitor to the login page. This function will be called whenever there is a problem with login.
 function redirectToLogin()
@@ -115,6 +115,8 @@ if ($action === 'signup') {
             'current_career' => $currentCareer
         ];
         }
+        $_SESSION['user_id'] = (int) $insert->insert_id;
+        $_SESSION['role'] = $role;
         // session_regenerate_id(true);
         // $_SESSION['user'] = [
         //     'id' => (int) $db->lastInsertId(),
@@ -175,14 +177,14 @@ if ($action === 'signup') {
     try {
         if ($isStudent) {
             $query = $db->prepare(
-                'SELECT student_id AS id, first_name, last_name, email, password, aca_goal
+                'SELECT *
                  FROM studentstb
                  WHERE email = ?
                  LIMIT 1'
             );
         } else {
             $query = $db->prepare(
-                'SELECT mentor_id AS id, first_name, last_name, email, password, current_career, field
+                'SELECT *
                  FROM mentorstb
                  WHERE email = ?
                  LIMIT 1'
@@ -203,11 +205,13 @@ if ($action === 'signup') {
         redirectToLogin();
     }
 
+    $accountId = (int) ($isStudent ? $account['student_id'] : $account['mentor_id']);
+
     // Regenerate the session ID after authentication to prevent session fixation; true deletes the old session.
     //There is more comments to explain why this important in the signup section, but it is the same reason here.
     session_regenerate_id(true);
     $_SESSION['user'] = [
-        'id' => (int) $account['id'],
+        'id' => $accountId,
         'email' => $account['email'],
         'first_name' => $account['first_name'],
         'last_name' => $account['last_name'],
@@ -219,6 +223,8 @@ if ($action === 'signup') {
         $_SESSION['user']['current_career'] = $account['current_career'];
         $_SESSION['user']['field'] = $account['field'];
     }
+    $_SESSION['user_id'] = $accountId;
+    $_SESSION['role'] = $role;
 } else {
     redirectToLogin();
 }

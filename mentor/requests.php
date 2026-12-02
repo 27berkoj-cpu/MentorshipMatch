@@ -1,86 +1,91 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
-
-// Making sure only mentors are on the page.
-// if (empty($_SESSION['user'])) {
-//     header('Location: ../mainpages/login.html');
-//     exit;
-// }
-// elseif (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') == 'student'){
-//     header('Location: ../student/student-homepage.html');
-//     exit;
-// }
-
-// Temporary sample data until requests are connected to the database.
-$requests = [
-    [
-    'student' => 'Joshua Berko',
-    'datetime' => '2026-11-12 15:00:00',  
-    'duration' => 30,
-    'type' => 'Video call',
-    'status' => 'Pending'
-    ],
-    [
-        'student' => 'Thavael Noel',
-        'datetime' => '2026-11-14 16:00:00',
-        'duration' => 45,
-        'type' => 'Chat Session',
-        'status' => 'Pending'
-    ],
-    [
-        'student' => 'Terry Lin',
-        'datetime' => '2026-11-16 14:00:00',
-        'duration' => 60,
-        'type' => 'Video call',
-        'status' => 'Pending'
-    ],
-    [
-        'student' => 'Kyle Palermini',
-        'datetime' => '2026-11-18 10:00:00',
-        'duration' => 30,
-        'type' => 'Video call',
-        'status' => 'Pending'
-    ]
-];
-
-$allowedStatuses = ['Accepted', 'Declined', 'Completed'];
-if (!isset($_SESSION['mentor_request_statuses']) || !is_array($_SESSION['mentor_request_statuses'])) {
-    $_SESSION['mentor_request_statuses'] = array_fill(0, count($requests), 'Pending');
+require_once __DIR__ . '/../database/server.php';
+// Making sure only mentors are on the page.  If not then redirect them to the login page.
+if (
+    empty($_SESSION['user'])
+    || ($_SESSION['user']['role'] ?? '') !== 'mentor'
+    || empty($_SESSION['user']['id'])
+) {
+    header('Location: ../mainpages/login.html');
+    exit;
 }
+// Get the mentor's ID from the session in order to get their requests from the database.
+$mentorId = (int) $_SESSION['user']['id'];
+$allowedStatuses = ['accepted' => 'Accept', 'declined' => 'Decline'];
+
+//Create a CRSF token for the page if one doesn't already exist. This is used to prevent cross-site request forgery attacks when updating the status of a request.
 if (empty($_SESSION['mentor_requests_csrf_token'])) {
     $_SESSION['mentor_requests_csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $statusError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $requestIndex = filter_input(INPUT_POST, 'request_index', FILTER_VALIDATE_INT);
-    $status = $_POST['status'] ?? '';
-    $csrfToken = $_POST['csrf_token'] ?? '';
+    $requestId = filter_input(INPUT_POST, 'request_id', FILTER_VALIDATE_INT); //Make sure request_id is a valid integer
+    $status = $_POST['status'] ?? ''; //Get status form the post data
+    $csrfToken = $_POST['csrf_token'] ?? ''; //Get the CSRF token from the post data
 
     if (
-        !is_string($csrfToken)
-        || !hash_equals($_SESSION['mentor_requests_csrf_token'], $csrfToken)
-        || $requestIndex === false
-        || $requestIndex === null
-        || !array_key_exists($requestIndex, $requests)
-        || !in_array($status, $allowedStatuses, true)
+        !is_string($csrfToken)//we check if the CSRF token is a string
+        || !hash_equals($_SESSION['mentor_requests_csrf_token'], $csrfToken)//check if the CRSF token matches the one stored in the sessions
+        || $requestId === false//check if the request_id is a valid integer
+        || $requestId === null //check if the request_id is null
+        || !is_string($status) 
+        || !array_key_exists($status, $allowedStatuses)//check if the status is a valid string and is one of the allowed statuses
     ) {
-        http_response_code(400);
-        $statusError = 'Unable to update the request. Please refresh the page and try again.';
+        //http_response_code(400);
+        $statusError = 'Unable to update the request. Please refresh the page and try again.'; //if any of the above checks fail, we set an error message to be displayed to the user as an default
     } else {
-        $_SESSION['mentor_request_statuses'][$requestIndex] = $status;
-        header('Location: requests.php');
-        exit;
+        try {
+            $update = $db->prepare(
+                "UPDATE session_requests
+                    SET status = ?
+                  WHERE id = ? AND mentor_id = ? AND status = 'pending'"
+            ); //Prepare SQL statement to update database with the new status of the request. 
+            //We also check that the request is still pending to prevent updating a request that has already been accepted or declined.
+            $update->bind_param('sii', $status, $requestId, $mentorId);
+            $update->execute();
+
+            if ($update->affected_rows !== 1) { //check to see if there multiple or no session request where changed from the SQL statement. 
+            //If so, we set an error message to be displayed to the user. 
+                //http_response_code(409);
+                $statusError = 'Request did not go through. It may not exist or already updated.';
+            } else {
+                header('Location: requests.php');
+                exit;
+            }
+            $update->close();
+        } catch (mysqli_sql_exception $e) { //Error handling for SQL statement.
+            error_log($e->getMessage());
+            //http_response_code(500);
+            $statusError = 'Unable to update the request right now. Please try again later.';
+        }
     }
 }
 
-foreach ($requests as $index => &$request) {
-    $savedStatus = $_SESSION['mentor_request_statuses'][$index] ?? 'Pending';
-    $request['status'] = in_array($savedStatus, array_merge(['Pending'], $allowedStatuses), true)
-        ? $savedStatus
-        : 'Pending';
+$requests = [];
+try {
+    //Gets the session request info, puts the students last name together,
+    //links the session requests to the student details, filters by the mentors ID,
+    //and orders the requests from newest to oldest.
+    $query = $db->prepare(
+        'SELECT r.id, r.session_datetime AS datetime, r.duration,
+                r.session_type AS type, r.status,
+                CONCAT_WS(\' \', s.first_name, s.last_name) AS student
+           FROM session_requests r
+           JOIN studentstb s ON s.student_id = r.student_id
+          WHERE r.mentor_id = ?
+          ORDER BY r.created_at DESC'    ); //Prepare SQL statement to get all teh session requests for the mentors based on their mentor_id.
+
+    $query->bind_param('i', $mentorId);
+    $query->execute();
+    $requests = $query->get_result()->fetch_all(MYSQLI_ASSOC);
+    $query->close();
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    //http_response_code(500);
+    $statusError = 'Unable to load session requests right now. Please try again later.';
 }
-unset($request);
 
 function formatDate($date) {
     return date('F j, Y', strtotime($date));
@@ -100,7 +105,7 @@ function formatDuration($minutes) {
         90 => '1 hour and 30 minutes',
         120 => '2 hours',
     ];
-
+    // Returns the formatted duration string based on the number of minutes.
     return $durations[$minutes] ?? $minutes . ' minutes';
 }
 
@@ -139,14 +144,14 @@ function formatDuration($minutes) {
                 <p class="request-error" role="alert"><?php echo htmlspecialchars($statusError); ?></p>
             <?php endif; ?>
             <div class="sessions-request">
-                <?php foreach ($requests as $index => $request): ?>
+                <?php foreach ($requests as $request): ?> <!--Use a foreach loop to show all the requested sessions-->
                 <div class="grid-item">
 
                     <div class="request-card-header">
                         <h3><?php echo htmlspecialchars($request['student']); ?></h3>
 
-                        <span class="request-status status-<?php echo strtolower(htmlspecialchars($request['status'])); ?>">
-                            <?php echo htmlspecialchars($request['status']); ?>
+                        <span class="request-status status-<?php echo htmlspecialchars(strtolower($request['status'])); ?>">
+                            <?php echo htmlspecialchars(ucfirst($request['status'])); ?>
                         </span>
                     </div>
 
@@ -171,26 +176,30 @@ function formatDuration($minutes) {
                         </p>
                     </div>
 
-                    <form class="request-actions" method="post" action="requests.php">
-                        <input type="hidden" name="request_index" value="<?php echo $index; ?>">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['mentor_requests_csrf_token']); ?>">
-                        <?php foreach ($allowedStatuses as $status): ?>
-                            <button
-                                class="request-action"
-                                type="submit"
-                                name="status"
-                                value="<?php echo htmlspecialchars($status); ?>"
-                                <?php echo $request['status'] === $status ? 'disabled aria-pressed="true"' : ''; ?>
-                            >
-                                <?php echo htmlspecialchars($status); ?>
-                            </button>
-                        <?php endforeach; ?>
-                    </form>
+                    <?php if ($request['status'] === 'pending'): ?>
+                        <form class="request-actions" method="post" action="requests.php">
+                            <input type="hidden" name="request_id" value="<?php echo (int) $request['id']; ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['mentor_requests_csrf_token']); ?>">
+                            <?php foreach ($allowedStatuses as $status => $label): ?>
+                                <button
+                                    class="request-action"
+                                    type="submit"
+                                    name="status"
+                                    value="<?php echo htmlspecialchars($status); ?>"
+                                >
+                                    <?php echo htmlspecialchars($label); ?>
+                                </button>
+                            <?php endforeach; ?>
+                        </form>
+                    <?php endif; ?>
                 </div>
 
             <?php endforeach; ?>
 
-        
+            <?php if (!$requests && $statusError === ''): ?>
+                <p>No session requests yet.</p>
+            <?php endif; ?>
+
             </div>
             
         </main>
@@ -205,5 +214,3 @@ function formatDuration($minutes) {
     </footer>
 </body>
 </html>
-
-<!-- This sample page stores status changes in the PHP session until requests are database-backed. -->

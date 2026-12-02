@@ -1,37 +1,38 @@
 <?php
-require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
 
-// // Making sure only students are on the page.
-// if (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'student') {
-//     header('Location: ../mainpages/login.html');
-//     exit;
-// }
+if (
+    empty($_SESSION['user'])
+    || ($_SESSION['user']['role'] ?? '') !== 'student'
+    || empty($_SESSION['user']['id'])
+) {
+    header('Location: ../mainpages/login.html');
+    exit;
+}
 
-//temporary sample data until we connect the file to the database
-$sessions = [
-    [
-        'mentor' => 'John Smith',
-        'datetime' => '2026-11-12 15:00:00',  
-        'duration' => 30,
-        'type' => 'Video call',
-        'status' => 'Pending'
-    ],
-    [
-        'mentor' => 'Sarah Johnson',
-        'datetime' => '2026-11-14 16:00:00',
-        'duration' => 45,
-        'type' => 'Chat Session',
-        'status' => 'Accepted'
-    ],
-    [
-        'mentor' => 'Michael Brown',
-        'datetime' => '2026-11-16 14:00:00',
-        'duration' => 60,
-        'type' => 'Video call',
-        'status' => 'Accepted'
-    ]
-];
+$sessions = [];
+$sessionsError = '';
+$studentId = (int) $_SESSION['user']['id'];
+
+try {
+    $query = $db->prepare(
+        'SELECT CONCAT_WS(\' \', m.first_name, m.last_name) AS mentor,
+                r.session_datetime AS datetime, r.duration,
+                r.session_type AS type, r.status
+           FROM session_requests r
+           JOIN mentorstb m ON m.mentor_id = r.mentor_id
+          WHERE r.student_id = ?
+          ORDER BY r.session_datetime ASC'
+    );
+    $query->bind_param('i', $studentId);
+    $query->execute();
+    $sessions = $query->get_result()->fetch_all(MYSQLI_ASSOC);
+    $query->close();
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    $sessionsError = 'Unable to load your sessions right now. Please try again later.';
+}
 
 function formatDate($date) {
     return date('F j, Y', strtotime($date));
@@ -89,6 +90,10 @@ function formatDuration($minutes) {
 
         <h1 class="session-title">Your Sessions</h1>
 
+        <?php if ($sessionsError !== ''): ?>
+            <p class="request-error" role="alert"><?php echo htmlspecialchars($sessionsError); ?></p>
+        <?php endif; ?>
+
         <div class="session-booked">
 
             <?php foreach ($sessions as $session): ?>
@@ -99,7 +104,7 @@ function formatDuration($minutes) {
                         <h3><?php echo htmlspecialchars($session['mentor']); ?></h3>
 
                         <span class="session-status">
-                            <?php echo htmlspecialchars($session['status']); ?>
+                            <?php echo htmlspecialchars(ucfirst($session['status'])); ?>
                         </span>
                     </div>
 
@@ -123,9 +128,18 @@ function formatDuration($minutes) {
                             <strong>Type:</strong> <?php echo htmlspecialchars($session['type']); ?>
                         </p>
                     </div>
+                        <div class="review-section">
+                            <p>
+                                <strong>Done with </strong>
+                            </p>
+                        </div>
                 </div>
 
             <?php endforeach; ?>
+
+            <?php if (!$sessions && $sessionsError === ''): ?>
+                <p>You don't have any session requests yet.</p>
+            <?php endif; ?>
 
         </div>
 

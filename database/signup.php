@@ -1,5 +1,6 @@
 <?php
-require __DIR__ . "/server.php";
+require_once __DIR__ . "/session.php";
+require_once __DIR__ . "/server.php";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email     = strtolower(trim($_POST["email"] ?? ""));
     $password  = $_POST["password"] ?? "";
@@ -32,8 +33,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt = $db->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
         $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
         $stmt->execute();
+        $userId = (int) $stmt->insert_id; // Get the ID of the newly inserted user
         $stmt->close();
-        echo "Signup successful!";
+        //
+        session_regenerate_id(true);
+        $_SESSION['user'] = [
+            'id' => $userId,
+            'email' => $email,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'role' => $type,
+        ];
+        $_SESSION['user_id'] = $userId;
+        $_SESSION['role'] = $type;
+
+        if ($type === 'student') {
+            header('Location: ../student/student-homepage.html');
+        } else {
+            header('Location: ../mentor/mentor-homepage.html');
+        }
+        exit;
     } catch (mysqli_sql_exception $e) {
         error_log($e->getMessage());
         if ($e->getCode() == 1062) {
