@@ -225,6 +225,7 @@ if ($action === 'signup') {
     }
     $_SESSION['user_id'] = $accountId;
     $_SESSION['role'] = $role;
+    $_SESSION['created'] = true;
 } else {
     redirectToLogin();
 }
