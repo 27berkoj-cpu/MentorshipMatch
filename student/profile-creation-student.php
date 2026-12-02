@@ -1,11 +1,11 @@
 <?php
-    require_once './database/server.php';
-    require_once './database/field.php';
-    require_once './database/sql.php';
+    require_once __DIR__. '/../database/server.php';
+    require_once __DIR__. '/../database/field.php';
+    require_once __DIR__. '/../database/sql.php';
     session_start();
-    $user_id = $_SESSION['student_id'];
-    if(!isset($user_id)){
-        header('Location: ../mainpages/login.html');
+    $user_id = $_SESSION['user_id'];
+    if(!isset($user_id) || !$_SESSION['created']){
+        header('Location: ../mainpages/index.html');
         exit;
     }
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -26,25 +26,25 @@
                 $destination = __DIR__. '/pic_upload/'. $filename;
 
                 if(move_uploaded_file($_FILES['picture']['tmp_name'], $destination)){
-                    $picture_path = 'pic_upload/'. $filename;
+                    $picture_path = '../pic_upload/'. $filename;
                 }else{
-                    $picture_path = 'pictures/defaultAcc'. rand(1, 6);
+                    $picture_path = '../pictures/defaultAcc'. rand(1, 6);
                 }
             }else{
-                $picture_path = 'pictures/defaultAcc'. rand(1, 6);
+                $picture_path = '../pictures/defaultAcc'. rand(1, 6);
             }
         }else{
-            $picture_path = 'pictures/defaultAcc'. rand(1, 6);
+            $picture_path = '../pictures/defaultAcc'. rand(1, 6);
         }
 
         $conn -> begin_transaction();
         try{
-            $statement = $conn -> prepare("INSERT INTO mentorshipmatch.studentstb(student_id, picture_path, about_me) VALUES(?, ?, ?)");
+            $statement = $conn -> prepare("UPDATE mentorshipmatch.studentstb SET picture_path = ?, about_me = ? WHERE student_id = ?");
             $statement -> bind_param("iss", $user_id, $picture_path, $about);
             $statement -> execute();
             $statement -> close();
 
-            $statement = $conn -> prepare("INSERT INTO mentorshipmatch.student_field(student_id, field_id) VALUES(?, ?)");
+            $statement = $conn -> prepare("INSERT INTO mentorshipmatch.student_field(student_id, idfields) VALUES(?, ?)");
             foreach($interests as $field_id){
                 $statement -> bind_param("ii", $user_id, $field_id);
                 $statement -> execute();

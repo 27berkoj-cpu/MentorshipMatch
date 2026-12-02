@@ -84,7 +84,7 @@ function formatDuration($minutes) {
                 <a class="is-current" href="sessions.php" aria-current="page">Sessions</a>
                 <a href="messages.html">Messages</a>
                 <a href="student-notfications.html">Notifications</a>
-                <a href="student-reviews.html">Reviews</a>
+                <a href="student-reviews.php">Reviews</a>
                 <a href="profile.html">Profile</a>
             </nav>
         </header>
