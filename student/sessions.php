@@ -11,6 +11,9 @@ if (
     exit;
 }
 
+$database = new DBConn();
+$db = $database->get_connection();
+
 $sessions = [];
 $sessionsError = '';
 $studentId = (int) $_SESSION['user']['id'];

@@ -38,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $userId = (int) $stmt->insert_id; // Get the ID of the newly inserted user
         $stmt->close();
         //
-        session_regenerate_id(true);
+        session_regenerate_id(true);  //I had to regenerate the session id to precent uncessary login in screens --Joshua
         $_SESSION['user'] = [
             'id' => $userId,
             'email' => $email,
@@ -46,9 +46,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             'last_name' => $lastName,
             'role' => $type,
         ];
-        $_SESSION['user_id'] = $userId;
-        $_SESSION['role'] = $type;
-
+        // $_SESSION['user_id'] = $userId;
+        // $_SESSION['role'] = $type;
+        // User id set as a global variable to be used in other pages to identify the user and their role. 
         if ($type === 'student') {
             header('Location: ../student/student-homepage.html');
         } else {
@@ -63,5 +63,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             echo "Something went wrong.";
         }
     }
+    if($type === "student"){
+        header('Location: ' . ($type ? '../student/student-homepage.html' : '../mentor/mentor-homepage.html'));
+        exit;
+    }
+    header('Location: ' . ($type ? '../mentor/mentor-homepage.html' : '../student/student-homepage.html'));
+    exit;
 }
 ?>
