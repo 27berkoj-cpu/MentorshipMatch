@@ -1,32 +1,56 @@
 <?php
-    require_once 'server.php';
-    $sql_statement = "SELECT * FROM /*From the table containing all user data (both mentor or students)*/ ";
-    $sql_advanced = " AND WHERE "; #This will hold the advanced search terms, combine this later down below with html/javascript
-    $sql_input = "WHERE "; #user input sql statements
-    //$result = mysqli_query($conn, $sql_statement); uncomment when server.php changes to mysqli
-    if(isset($_GET['search'])){
-        $search_term = $_GET['search'];
-        $sql_statement .= "WHERE name LIKE '%$search_term%'";
+    session_start();
+    require_once __DIR__. '/../database/server.php';
+    require_once __DIR__. '/../database/fields.php';
+    $dbConn = new DBConn();
+    $conn = $dbConn -> get_connection();
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+    if($_SERVER['REQUEST_METHOD'] === 'GET'){
+        $search = trim($_GET['search'] ?? '');
+        $role = trim($_GET['role'] ?? '');
+        $tables = ['student' => 'mentorshipmatch.studentstb', 'mentor' => 'mentorshipmatch.mentorstb'];
+        $advanced = $_GET['advanced'] ?? [];
+        $date = trim($_GET['date'] ?? '');
+        $email = trim($_GET['email'] ?? '');
+        $operator = trim($_GET['operator'] ?? '');
+        $allowed_operator = ['=', '<=', '>='];
+
+        if(!is_array($advanced)){
+            $advanced =[];
+        }
+
+        $conn -> begin_transaction();
+        try{
+            $search_term = "%{$search}%";
+            $emailS = "%{$email}%";
+            $table = $tables[$role];
+            $sql = "SELECT CONCAT_WS(' ', first_name, last_name) AS name FROM {$table} 
+            WHERE CONCAT_WS(' ', first_name, last_name) LIKE ?";
+            $types = 's';
+            $params = [$search_term];
+
+            if(in_array('email', $advanced, true) && $email !== ''){
+                $sql .= " AND email LIKE ?";
+                $types .= 's';
+                $params[] = $emailS;
+            }
+
+            if(in_array('date', $advanced, true) && $date !== '' && in_array($operator, $allowed_operator, true)){
+                $sql .= " AND date {$operator} ?";
+                $types .= 's';
+                $params[] = $date;
+            }
+
+            $statement = $conn -> prepare($sql);
+            $statement -> bind_param($types, ...$params);
+            $statement -> execute();
+            $result = $statement -> get_result();
+
+            $statement -> close();
+            $conn -> close();
+        }catch(Exception $e){
+            exit;
+        }
     }
-    /*
-        if(user inputs another search term (like country or age) && $_GET['search'] is valid){
-            then produce another sql statement.
-            An array will hold all the columns of the sql database and as the user types their options, the advanced search will produce a list of the different options that they can then click on. 
-        }
-    */
-?>
-<!--This form is the action search bar, set to get so people can easily share it with others if necessary-->
-
-
-<?php
-    /*if(mysqli_num_rows($result) > 0){
-        while($row = mysqli_fetch_assoc($result)){
-            echo "Id: ".$row['id'];
-            echo "Username: ".$row['username'];
-            echo "First Name: ".$row['firstname'];
-            echo "Last Name: ".$row['lastname'];
-            echo "Email: ".$row['email'];
-            //add any more necessary rows regarding the results of each mentor/student.
-        }
-    }This prints out all the results of the database rows, uncomment when server.php uses mysqli*/
 ?>
