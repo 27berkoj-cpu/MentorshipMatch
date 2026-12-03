@@ -21,18 +21,23 @@ $studentId = (int) $_SESSION['user']['id'];
 try {
     $query = $db->prepare(
         'SELECT CONCAT_WS(\' \', m.first_name, m.last_name) AS mentor,
-                r.session_datetime AS datetime, r.duration, m.current_career AS current_career,
+                m.mentor_id AS mentor_id,
+                r.id AS session_id,
+                r.session_datetime AS datetime, r.duration,
                 r.session_type AS type, r.status
            FROM session_requests r
            JOIN mentorstb m ON m.mentor_id = r.mentor_id
           WHERE r.student_id = ?
           ORDER BY r.session_datetime ASC'
     );
+    if (!$query) {
+        throw new RuntimeException('Unable to prepare session query: ' . $db->error);
+    }
     $query->bind_param('i', $studentId);
     $query->execute();
     $sessions = $query->get_result()->fetch_all(MYSQLI_ASSOC);
     $query->close();
-} catch (mysqli_sql_exception $e) {
+} catch (Throwable $e) {
     error_log($e->getMessage());
     $sessionsError = 'Unable to load your sessions right now. Please try again later.';
 }
@@ -79,12 +84,10 @@ function formatDuration($minutes) {
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a href="student-homepage.html">Dashboard</a>
-                <a href="mentors.html">Find mentors</a>
+                <a href="mentors-browse.html">Find mentors</a>
                 <a href="student-booking.php">Book a session</a>
                 <a class="is-current" href="sessions.php" aria-current="page">Sessions</a>
-                <a href="messages.html">Messages</a>
-                <a href="student-notfications.html">Notifications</a>
-                <a href="student-reviews.php">Reviews</a>
+                <a href="students-report.php">Report</a>
                 <a href="profile.html">Profile</a>
             </nav>
         </header>
@@ -104,7 +107,7 @@ function formatDuration($minutes) {
                 <div class="grid-item">
 
                     <div class="session-card-header">
-                        <h3><?php echo htmlspecialchars($session['mentor']); ?>: <?php echo htmlspecialchars($session['current_career'])?></h3>
+                        <h3><?php echo htmlspecialchars($session['mentor']); ?></h3>
 
                         <span class="session-status">
                             <?php echo htmlspecialchars(ucfirst($session['status'])); ?>
@@ -131,13 +134,15 @@ function formatDuration($minutes) {
                             <strong>Type:</strong> <?php echo htmlspecialchars($session['type']); ?>
                         </p>
                     </div>
-                        <div class="review-section">
-                            <p>
-                                <strong>Done with your session?</strong>
-                                <br>
-                                <small><a href='../student/student-reviews.html'>Leave a review</a></small>
-                            </p>
-                        </div>
+                        <?php if ($session['status'] === 'accepted'): ?>
+                            <div class="review-section">
+                                <p>
+                                    <strong>Done with your session?</strong>
+                                    <br>
+                                    <small><a href="../student/student-reviews.php?session_id=<?php echo (int) $session['session_id']; ?>">Leave a review</a></small>
+                                </p>
+                            </div>
+                        <?php endif; ?>
                 </div>
 
             <?php endforeach; ?>
