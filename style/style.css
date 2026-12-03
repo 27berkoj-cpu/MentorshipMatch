@@ -643,6 +643,11 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
     text-decoration: none;
 }
 
+.review-person{
+    color:#000000;
+    font-weight: 700;
+}
+
 .student-review .review-back:hover {
     background: #edf5f1;
 }

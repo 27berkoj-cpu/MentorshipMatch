@@ -30,7 +30,7 @@ $nextSlot = date('Y-m-d\TH:i', (int) (ceil(time() / 900) * 900));
 // Load mentors once so the list can be displayed and submitted IDs can be checked.
 try {
     $result = $db->query(
-        'SELECT mentor_id AS id, first_name, last_name, email, current_career, field
+        'SELECT mentor_id AS id, first_name, last_name, email, rating
          FROM mentorstb
          ORDER BY first_name, last_name'
     );
@@ -280,11 +280,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                     <?php foreach ($mentors as $mentor): ?>
                         <?php
                             $fullName = trim($mentor['first_name'] . ' ' . $mentor['last_name']);
-                            $currentCareer = trim($mentor['current_career'] ?? '');
+                            $rating = trim($mentor['rating'] ?? '');
                             $field = trim($mentor['field'] ?? '');
                             $details = array_filter([
-                                $currentCareer === '' ? '' : '' . $currentCareer,
-                                $field === '' ? '' : 'Field: ' . $field,
+                               // $currentCareer === '' ? '' : '' . $currentCareer,
+                               // $field === '' ? '' : 'Field: ' . $field,
                             ]);
                             $label = $fullName . ($details ? ' - ' . implode(' | ', $details) : '');
                         ?>

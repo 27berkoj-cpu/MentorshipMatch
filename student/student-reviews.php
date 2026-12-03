@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                     <input type="hidden" name="session_id" value="<?php echo $sessionId ? (int) $sessionId : ''; ?>">
 
                     <?php if ($mentor): ?>
-                        <p>Reviewing <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?></p>
+                        <p class="review-person">Reviewing <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?></p>
                     <?php endif; ?>
                     <?php if ($success !== ''): ?>
                         <p role="status"><?php echo htmlspecialchars($success); ?></p>
