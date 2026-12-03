@@ -234,12 +234,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a href="student-homepage.html">Dashboard</a>
-                <a href="mentors.html">Find mentors</a>
+                <a href="mentors-browse.html">Find mentors</a>
                 <a class="is-current" href="student-booking.php" aria-current="page">Book a session</a>
                 <a href="sessions.php">Sessions</a>
-                <a href="messages.html">Messages</a>
-                <a href="student-notfications.html">Notifications</a>
-                <a href="student-reviews.php">Reviews</a>
+                <a href="students-report.php">Report</a>
                 <a href="profile.html">Profile</a>
             </nav>
         </header>

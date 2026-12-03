@@ -151,9 +151,9 @@ function formatDuration($minutes) {
             <nav class="site-nav" aria-label="Mentor navigation">
                 <a href="mentor-homepage.html">Dashboard</a>
                 <a class="is-current" href="requests.php" aria-current="page">Requests</a>
-                <a href="schedule.html">Schedule</a>
+                <a href="view-reviews.php">Reviews</a>
+                <a href="mentor-report.php">Report</a>
                 <a href="profile.html">Profile</a>
-                <a href="mentor-notifcations.html">Notifications</a>
             </nav>
         </header>
 

@@ -1,26 +1,99 @@
 <?php
-    session_start();
-    require_once './database/server.php';
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        $dbConn = new DBConn();
-        $conn = $dbConn -> get_connection();
-        $user_id = $_SESSION['student_id'];
-        $mentor_id = $_SESSION['mentor_id'];#make sure that this is grabbed from the session between student and mentor
-        $rating = trim($_POST['rating'] ?? '');
-        $comments = trim($_POST['comments'] ?? '');
-        $conn -> begin_transaction();
-        try{
-            $statement = $conn -> prepare("INSERT INTO mentorshipmatch.student_review(student_id, rating, review_msg) VALUES(?, ?, ?) WHERE mentor_id = ?");
-            $statement -> bind_param("iis", $user_id, $rating, $comments, $mentor_id);
-            $statement -> execute();
-            $statement -> close();
+require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
 
-            $conn -> commit();
-        }catch(Exception $e){
-            $conn -> rollback();
-        }
-        exit;
+if (
+    empty($_SESSION['user']) || empty($_SESSION['user']['id'])
+) {
+    header('Location: ../mainpages/login.html');
+    exit;
+}
+
+else if ($_SESSION['user']['role'] === 'mentor') {
+    header('Location: ../mentor/mentor-homepage.html');
+    exit;
+}
+else if ($_SESSION['user']['role'] === 'admin') {
+    header('Location: ../admin/dashboard.html');
+    exit;
+}
+
+
+$studentId = (int) $_SESSION['user']['id'];
+$sessionId = filter_var(
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+        ? ($_POST['session_id'] ?? null)
+        : ($_GET['session_id'] ?? null),
+    FILTER_VALIDATE_INT
+);
+$error = '';
+$success = '';
+
+$database = new DBConn();
+$conn = $database->get_connection();
+$mentor = null;
+
+if (!$sessionId || $sessionId < 1) {
+    $error = 'Choose an accepted session before leaving a review.';
+} else {
+    $getMentor = $conn->prepare(
+        'SELECT m.mentor_id, m.first_name, m.last_name
+           FROM session_requests r
+           JOIN mentorstb m ON m.mentor_id = r.mentor_id
+          WHERE r.student_id = ? AND r.id = ? AND r.status = "accepted"
+          LIMIT 1'
+    );
+    $getMentor->bind_param('ii', $studentId, $sessionId);
+    $getMentor->execute();
+    $mentor = $getMentor->get_result()->fetch_assoc();
+    $getMentor->close();
+
+    if (!$mentor) {
+        $error = 'You can only review mentors from your accepted sessions.';
     }
+}
+
+// : Add CSRF token generation and validation for an extra level of security.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
+    $mentorId = (int) $mentor['mentor_id'];
+    $rating = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT);
+    $comments = trim($_POST['comments'] ?? '');
+
+    if ($rating === false || $rating < 1 || $rating > 5) {
+        $error = 'Choose a rating from 1 to 5 stars.';
+    } elseif (strlen($comments) > 60000) {
+        $error = 'Your review must be 60000 characters or fewer.';
+    } else {
+        try {
+            $noDuplicates = $conn->prepare(
+                'SELECT reviews_id
+                   FROM reviews
+                  WHERE student_id = ? AND mentor_id = ?
+                  LIMIT 1'
+            );
+            $noDuplicates->bind_param('ii', $studentId, $mentorId);
+            $noDuplicates->execute();
+            $duplicate = $noDuplicates->get_result()->fetch_assoc();
+            $noDuplicates->close();
+
+            if ($duplicate) {
+                $error = 'You have already submitted a review for this mentor.';
+            } else {
+                $insert = $conn->prepare(
+                    'INSERT INTO reviews (student_id, mentor_id, rating, review_msg)
+                     VALUES (?, ?, ?, ?)'
+                );
+                $insert->bind_param('iiis', $studentId, $mentorId, $rating, $comments);
+                $insert->execute();
+                $insert->close();
+                $success = 'Thank you. Your review has been submitted.';
+            }
+        } catch (mysqli_sql_exception $e) {
+            error_log($e->getMessage());
+            $error = 'The review could not be saved. Please try again later.';
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,25 +103,12 @@
         <title>Student Reviews</title>
         <link rel="stylesheet" href="../style/style.css">
         <link rel="stylesheet" href="../style/dashboard.css">
-        <link rel="stylesheet" href="../style/navbar.css">
         <link rel="stylesheet" href="../style/forms.css">
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
     </head>
     <body class="student-review">
-        <header class="site-header">
-            <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
-                <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
-            </a>
-            <nav class="site-nav" aria-label="Student navigation">
-                <a href="student-homepage.html">Dashboard</a>
-                <a href="mentors.html">Find mentors</a>
-                <a href="student-booking.php">Book a session</a>
-                <a href="sessions.php">Sessions</a>
-                <a href="messages.html">Messages</a>
-                <a href="student-notfications.html">Notifications</a>
-                <a class="is-current" href="student-reviews.php" aria-current="page">Reviews</a>
-                <a href="profile.html">Profile</a>
-            </nav>
+        <header class="review-header">
+            <a class="review-back" href="sessions.php">&larr; Back to sessions</a>
         </header>
 
         <main>
@@ -58,6 +118,18 @@
                 </div>
 
                 <form class="student-reviews" method="post" action="student-reviews.php">
+                    <input type="hidden" name="session_id" value="<?php echo $sessionId ? (int) $sessionId : ''; ?>">
+
+                    <?php if ($mentor): ?>
+                        <p>Reviewing <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?></p>
+                    <?php endif; ?>
+                    <?php if ($success !== ''): ?>
+                        <p role="status"><?php echo htmlspecialchars($success); ?></p>
+                    <?php endif; ?>
+                    <?php if ($error !== ''): ?>
+                        <p role="alert"><?php echo htmlspecialchars($error); ?></p>
+                    <?php endif; ?>
+
                     <fieldset class="star-rating">
                         <legend>Rate your experience</legend>
                         <div class="star-options">
@@ -79,8 +151,8 @@
                     </fieldset>
 
                     <div class="review-field">
-                        <label for="review-comments">What stood out about the session?</label>
-                        <textarea id="review-comments" name="comments" maxlength="600"
+                        <label for="review-comments">Why did you give this rating?</label>
+                        <textarea id="review-comments" name="comments" maxlength="60000"
                             placeholder="Share what helped, what you learned, or how the mentor could improve."></textarea>
                     </div>
 
