@@ -37,7 +37,7 @@
             }
 
             if(in_array('date', $advanced, true) && $date !== '' && in_array($operator, $allowed_operator, true)){
-                $sql .= " AND date {$operator} ?";
+                $sql .= " AND created_at {$operator} ?";
                 $types .= 's';
                 $params[] = $date;
             }
