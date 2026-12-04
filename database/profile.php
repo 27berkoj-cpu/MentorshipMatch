@@ -266,3 +266,4 @@ try {
     error_log($e->getMessage());
     fail(500, 'Server error');
 }
+?>
