@@ -1,9 +1,13 @@
 <?php
-//ADDD COMMENTSSSSSSSSSSS
 declare(strict_types=1);
 
 require_once __DIR__ . '/session.php';
-require_once __DIR__ . '/database/server.php';
+require_once __DIR__ . '/server.php';
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$database = new DBConn();
+$db = $database->get_connection();
 
 function db(): mysqli {
     global $db;
@@ -43,8 +47,8 @@ function fail(int $code, string $msg): never {
 }
 
 function currentUser(): array {
-    $id   = $_SESSION['user_id'] ?? null;
     $role = $_SESSION['role'] ?? null;
+    $id   = in_array($role, ['student', 'mentor'], true) ? ($_SESSION[$role . '_id'] ?? null) : null;
     if (!$id || !in_array($role, ['student', 'mentor'], true)) fail(401, 'Authentication required');
 
     if ($role === 'mentor') {
