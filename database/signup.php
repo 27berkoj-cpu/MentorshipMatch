@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/server.php";
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email     = strtolower(trim($_POST["email"] ?? ""));
     $password  = $_POST["password"] ?? "";
@@ -31,14 +32,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     try {
         $db_conn = new DBConn();
-        $conn = $db_conn -> get_connection();
+        $conn = $db_conn->get_connection();
         $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
         $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
         $stmt->execute();
-        $userId = (int) $stmt->insert_id; // Get the ID of the newly inserted user
+        $userId = (int) $stmt->insert_id;
         $stmt->close();
-        //
-        session_regenerate_id(true);  //I had to regenerate the session id to precent uncessary login in screens --Joshua
+
+        session_regenerate_id(true);
         $_SESSION['user'] = [
             'id' => $userId,
             'email' => $email,
@@ -46,9 +47,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             'last_name' => $lastName,
             'role' => $type,
         ];
-        // $_SESSION['user_id'] = $userId;
-        // $_SESSION['role'] = $type;
-        // User id set as a global variable to be used in other pages to identify the user and their role. 
+        unset($_SESSION['student_id'], $_SESSION['mentor_id']);
+        $_SESSION[$type . '_id'] = $userId;
+        $_SESSION['role'] = $type;
+        $_SESSION['created'] = true;
+
         if ($type === 'student') {
             header('Location: ../student/student-homepage.html');
         } else {
