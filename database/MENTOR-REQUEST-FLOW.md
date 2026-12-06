@@ -14,7 +14,7 @@ The student mentor directory and mentor requests page are currently static place
 
 ## Keep authentication separate
 
-The request flow should use the existing authenticated session and should not need changes to the signup/login branches in `database/auth.php`. Keep the student and mentor paths explicit, so adding an admin role later does not accidentally expose mentor-request actions to administrators.
+The request flow should use the existing authenticated session and should not need changes to `database/auth.php` or `database/signup.php`. Login and signup are handled separately; keep the student and mentor paths explicit, so adding an admin role later does not accidentally expose mentor-request actions to administrators.
 
 ## Database setup convenience
 

@@ -25,17 +25,15 @@ def automated_email(
     currentCareer,
     careerField,
 ):
+    profile_details = []
     if role == "student":
-        if not acaGoal.strip():
-            raise ValueError("A student's academic goal is required.")
-        profile_details = f"Academic goal: {acaGoal}"
+        if acaGoal.strip():
+            profile_details.append(f"Academic goal: {acaGoal}")
     elif role == "mentor":
-        if not currentCareer.strip() or not careerField.strip():
-            raise ValueError("A mentor's current career and field are required.")
-        profile_details = (
-            f"Current career: {currentCareer}\n"
-            f"Field: {careerField}"
-        )
+        if currentCareer.strip():
+            profile_details.append(f"Current career: {currentCareer}")
+        if careerField.strip():
+            profile_details.append(f"Field: {careerField}")
     else:
         raise ValueError("Role must be student or mentor.")
 
@@ -60,12 +58,16 @@ def automated_email(
     msg['To'] = recipientEmail
     msg['Subject'] = subject
 
+    profile_section = (
+        "\nYour profile:\n" + "\n".join(profile_details) + "\n"
+        if profile_details
+        else ""
+    )
     body = f"""Hello {userName},
 
     Welcome to MentorshipMatch! Your account is now active, and you can start exploring the many features we offer.
 
-    Your profile:
-    {profile_details}
+{profile_section}
 
     Thank you for joining our community of mentors and students. We are excited to have you on board and look forward to helping you achieve your goals.
 
