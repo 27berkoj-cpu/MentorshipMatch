@@ -36,13 +36,13 @@ $mentor = null;
 if (!$sessionId || $sessionId < 1) {
     $error = 'Choose an accepted session before leaving a review.';
 } else {
-    $getMentor = $conn->prepare(
+    $getMentor = $conn->prepare( //
         'SELECT m.mentor_id, m.first_name, m.last_name
            FROM session_requests r
            JOIN mentorstb m ON m.mentor_id = r.mentor_id
           WHERE r.student_id = ? AND r.id = ? AND r.status = "accepted"
           LIMIT 1'
-    );
+    ); // Get mentor info from accepted session request by student ID and session ID
     $getMentor->bind_param('ii', $studentId, $sessionId);
     $getMentor->execute();
     $mentor = $getMentor->get_result()->fetch_assoc();
@@ -53,7 +53,7 @@ if (!$sessionId || $sessionId < 1) {
     }
 }
 
-// : Add CSRF token generation and validation for an extra level of security.
+// IMPORTANT: DO THIS: Add CSRF token generation and validation for an extra level of security.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
     $mentorId = (int) $mentor['mentor_id'];
     $rating = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT);
@@ -86,6 +86,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 $insert->bind_param('iiis', $studentId, $mentorId, $rating, $comments);
                 $insert->execute();
                 $insert->close();
+
+                //Calculate the new average rating for the mentor
+                $getReviews = $conn->prepare(
+                    'SELECT AVG(rating) AS avg_rating
+                       FROM reviews
+                      WHERE mentor_id = ?'
+                );
+                $getReviews->bind_param('i', $mentorId);
+                $getReviews->execute();
+
+                $reviewData = $getReviews->get_result()->fetch_assoc();
+                $getReviews->close();
+
+                //Update the mentor's average rating in the mentors table
+                $avgRating = round($reviewData['avg_rating'] ?? 0, 2); //round to 2 decimal places (the 0 is a fallback in case there are no reviews yet)
+                $updateRating = $conn->prepare('UPDATE mentorstb SET rating = ? WHERE mentor_id = ?');
+                $updateRating->bind_param('di', $avgRating, $mentorId);
+                $updateRating->execute();
+                $updateRating->close();
+
                 $success = 'Thank you. Your review has been submitted.';
             }
         } catch (mysqli_sql_exception $e) {
@@ -93,8 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             $error = 'The review could not be saved. Please try again later.';
         }
         
-
-        $updateRating = $conn->prepare('UPDATE mentorstb set rating = $newReviews where mentor_id =$mentorId'); 
+        
     }
 }
 ?>
