@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         invalid_request: 'Please choose a valid account type and try again.',
         invalid_email: 'Enter a valid email address.',
         invalid_signup: 'Complete all required fields and choose a valid email and password.',
+        invalid_career: 'Please enter your current career',
         email_exists: 'An account with that email already exists.',
         account_error: 'We could not process your account. Please try again.',
         invalid_credentials: 'The email or password is incorrect.'

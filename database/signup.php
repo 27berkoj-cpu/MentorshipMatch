@@ -27,6 +27,16 @@ $type      = $_POST["account_type"] ?? "";
 $firstName = trim($_POST["first_name"] ?? "");
 $lastName  = trim($_POST["last_name"] ?? "");
 
+if($_SESSION["role"] === "mentor"){ //make sure the current career field is just for mentors
+    $current_career = $_POST["current_career"] ?? "";
+
+    if($current_career === "" || strlen($current_career) > 255)
+        {
+        redirectToSignup("invalid_career", $type);
+        }
+    }
+
+
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255 || strlen($password) < 8 || strlen($password) > 72) {
     redirectToSignup("invalid_signup", $type);
 }
@@ -34,6 +44,8 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255 || strlen
 if ($firstName === "" || $lastName === "" || strlen($firstName) > 255 || strlen($lastName) > 255) {
     redirectToSignup("invalid_signup", $type);
 }
+
+
 
 if ($type === "student") {
     $table = "studentstb";
@@ -58,7 +70,7 @@ try {
     if ($emailExists) {
         redirectToSignup("email_exists", $type);
     }
-
+    
     $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
     $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
     $stmt->execute();
