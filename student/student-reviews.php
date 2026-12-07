@@ -92,6 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             error_log($e->getMessage());
             $error = 'The review could not be saved. Please try again later.';
         }
+        
+
+        $updateRating = $conn->prepare('UPDATE mentorstb set rating = $newReviews where mentor_id =$mentorId'); 
     }
 }
 ?>

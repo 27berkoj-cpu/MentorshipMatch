@@ -283,7 +283,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                             $rating = trim($mentor['rating'] ?? '');
                             $field = trim($mentor['field'] ?? '');
                             $details = array_filter([
-                               // $currentCareer === '' ? '' : '' . $currentCareer,
+                            $currentCareer === '' ? '' : '' . $currentCareer,
                                // $field === '' ? '' : 'Field: ' . $field,
                             ]);
                             $label = $fullName . ($details ? ' - ' . implode(' | ', $details) : '');
