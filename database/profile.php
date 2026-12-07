@@ -6,38 +6,28 @@ require_once __DIR__ . '/server.php';
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$database = new DBConn();
-$db = $database->get_connection();
+$db = (new DBConn())->get_connection();
 
 const MAX_LEN = 255;
 const REQUESTS_TABLE = '`mentorshipmatch`.`mentor_requests`';
 
-function db(): mysqli {
-    global $db;
-    return $db;
-}
-
+// Runs a prepared query.
 function run(string $sql, array $params = []): mysqli_stmt {
-    $st = db()->prepare($sql);
+    global $db;
+    $st = $db->prepare($sql);
     if ($params) {
-        $types = '';
-        foreach ($params as $p) {
-            $types .= is_int($p) ? 'i' : 's';
-        }
-        $st->bind_param($types, ...$params);
+        $st->bind_param(implode('', array_map(fn($p) => is_int($p) ? 'i' : 's', $params)), ...$params);
     }
     $st->execute();
     return $st;
 }
 
-function rows(string $sql, array $params = []): array {
-    return run($sql, $params)->get_result()->fetch_all(MYSQLI_ASSOC);
-}
-
+// Returns the first row of a query or null.
 function row(string $sql, array $params = []): ?array {
     return run($sql, $params)->get_result()->fetch_assoc() ?: null;
 }
 
+// Sends a JSON response and exits.
 function respond(int $code, array $body): never {
     http_response_code($code);
     header('Content-Type: application/json');
@@ -45,85 +35,84 @@ function respond(int $code, array $body): never {
     exit;
 }
 
+// Sends a JSON error response.
 function fail(int $code, string $msg, array $details = []): never {
-    $body = ['error' => $msg];
-    if ($details) {
-        $body['details'] = $details;
-    }
-    respond($code, $body);
+    respond($code, ['error' => $msg] + ($details ? ['details' => $details] : []));
 }
 
+// Returns the decoded JSON request body.
 function jsonBody(): array {
     $data = json_decode(file_get_contents('php://input') ?: '', true);
     return is_array($data) ? $data : [];
 }
 
+// Returns the table and column settings for a role.
 function schema(string $role): array {
     if ($role === 'student') {
+        $fields = ['first_name', 'last_name', 'aca_goal'];
         return [
             'table'    => '`mentorshipmatch`.`studentstb`',
             'pk'       => 'student_id',
-            'editable' => ['first_name', 'last_name', 'aca_goal'],
-            'required' => ['first_name', 'last_name', 'aca_goal'],
-            'public'   => ['first_name', 'last_name', 'aca_goal'],
+            'editable' => $fields,
+            'required' => $fields,
+            'public'   => $fields,
         ];
     }
+    $fields = ['first_name', 'last_name', 'field', 'current_career'];
     return [
         'table'    => '`mentorshipmatch`.`mentorstb`',
         'pk'       => 'mentor_id',
-        'editable' => ['first_name', 'last_name', 'field', 'current_career'],
-        'required' => ['first_name', 'last_name', 'field', 'current_career'],
-        'public'   => ['first_name', 'last_name', 'field', 'current_career', 'rating'],
+        'editable' => $fields,
+        'required' => $fields,
+        'public'   => [...$fields, 'rating'],
     ];
 }
 
+// Gets the logged-in user from the session.
 function currentUser(): array {
-    $role = $_SESSION['role'] ?? ($_SESSION['user']['role'] ?? null);
+    $role = $_SESSION['role'] ?? $_SESSION['user']['role'] ?? null;
     if (!in_array($role, ['student', 'mentor'], true)) {
         fail(401, 'Authentication required');
     }
 
-    $id = $_SESSION[$role . '_id'] ?? ($_SESSION['user']['id'] ?? null);
+    $id = $_SESSION[$role . '_id'] ?? $_SESSION['user']['id'] ?? null;
     if (!$id) {
         fail(401, 'Authentication required');
     }
 
     $s = schema($role);
     $user = row("SELECT `{$s['pk']}` AS id FROM {$s['table']} WHERE `{$s['pk']}` = ?", [(int)$id]);
-    if (!$user) {
-        fail(401, 'Invalid session');
-    }
+    $user or fail(401, 'Invalid session');
 
     return ['id' => (int)$user['id'], 'role' => $role];
 }
 
+// Loads a profile from the database.
 function loadProfile(string $role, int $id, bool $isSelf): ?array {
     $s = schema($role);
-    $cols = $isSelf ? array_merge($s['public'], ['email', 'created_at']) : $s['public'];
+    $cols = $isSelf ? [...$s['public'], 'email', 'created_at'] : $s['public'];
     $select = implode(', ', array_map(fn($c) => "`$c`", array_unique($cols)));
 
-    $profile = row(
-        "SELECT `{$s['pk']}` AS id, $select FROM {$s['table']} WHERE `{$s['pk']}` = ? LIMIT 1",
-        [$id]
-    );
+    $profile = row("SELECT `{$s['pk']}` AS id, $select FROM {$s['table']} WHERE `{$s['pk']}` = ? LIMIT 1", [$id]);
     if ($profile) {
         $profile['role'] = $role;
     }
     return $profile;
 }
 
+// Checks that all required fields are filled in.
 function isComplete(array $profile, array $required): bool {
     foreach ($required as $col) {
-        if (!isset($profile[$col]) || trim((string)$profile[$col]) === '') {
+        if (trim((string)($profile[$col] ?? '')) === '') {
             return false;
         }
     }
     return true;
 }
 
+// Validates and cleans the submitted fields.
 function validate(array $input, array $s, bool $requireAll): array {
-    $clean  = [];
-    $errors = [];
+    $clean = $errors = [];
 
     foreach ($s['editable'] as $col) {
         if (!array_key_exists($col, $input)) {
@@ -136,11 +125,7 @@ function validate(array $input, array $s, bool $requireAll): array {
         $value = $input[$col];
         if (!is_string($value)) {
             $errors[$col] = 'Must be a string';
-            continue;
-        }
-
-        $value = trim($value);
-        if ($value === '') {
+        } elseif (($value = trim($value)) === '') {
             $errors[$col] = 'Cannot be empty';
         } elseif (mb_strlen($value) > MAX_LEN) {
             $errors[$col] = 'Must be ' . MAX_LEN . ' characters or fewer';
@@ -153,93 +138,62 @@ function validate(array $input, array $s, bool $requireAll): array {
         $errors[(string)$col] = 'Field is not editable';
     }
 
-    if ($errors) {
-        fail(422, 'Validation failed', $errors);
-    }
-    if (!$clean) {
-        fail(422, 'No fields provided');
-    }
+    $errors && fail(422, 'Validation failed', $errors);
+    $clean or fail(422, 'No fields provided');
     return $clean;
 }
 
+// Checks if the user is allowed to view another profile.
 function canViewOther(array $me, string $targetRole, int $targetId): bool {
     if ($targetRole === 'mentor') {
         return true;
     }
-    if ($me['role'] !== 'mentor') {
-        return false;
-    }
-    return row(
+    return $me['role'] === 'mentor' && row(
         'SELECT 1 AS ok FROM ' . REQUESTS_TABLE . ' WHERE mentor_id = ? AND student_id = ? LIMIT 1',
         [$me['id'], $targetId]
     ) !== null;
 }
 
-function readOwn(array $me): void {
-    $profile = loadProfile($me['role'], $me['id'], true);
-    if (!$profile) {
-        fail(404, 'Profile not found');
-    }
-    $profile['complete'] = isComplete($profile, schema($me['role'])['required']);
-    respond(200, ['profile' => $profile]);
-}
+// Returns a profile as JSON.
+function readProfile(array $me, string $role, int $id): void {
+    $id > 0 or fail(422, 'Invalid id');
 
-function readOther(array $me, string $targetRole, int $targetId): void {
-    if ($targetId <= 0) {
-        fail(422, 'Invalid id');
-    }
-    if ($targetRole === $me['role'] && $targetId === $me['id']) {
-        readOwn($me);
-    }
-    if (!canViewOther($me, $targetRole, $targetId)) {
+    $isSelf = $role === $me['role'] && $id === $me['id'];
+    if (!$isSelf && !canViewOther($me, $role, $id)) {
         fail(403, 'You do not have access to this profile');
     }
 
-    $profile = loadProfile($targetRole, $targetId, false);
-    if (!$profile) {
-        fail(404, 'Profile not found');
+    $profile = loadProfile($role, $id, $isSelf) ?? fail(404, 'Profile not found');
+    if ($isSelf) {
+        $profile['complete'] = isComplete($profile, schema($role)['required']);
     }
     respond(200, ['profile' => $profile]);
 }
 
-function saveProfile(array $me, array $s, array $data, int $code): void {
-    $set      = implode(', ', array_map(fn($c) => "`$c` = ?", array_keys($data)));
-    $params   = array_values($data);
-    $params[] = $me['id'];
+// Creates or updates the user's own profile.
+function saveProfile(array $me, bool $create): void {
+    $s = schema($me['role']);
+    $existing = loadProfile($me['role'], $me['id'], true) ?? fail(404, 'Account not found');
 
+    if ($create && isComplete($existing, $s['required'])) {
+        fail(409, 'Profile already exists; use PUT to update it');
+    }
+
+    $data   = validate(jsonBody(), $s, $create);
+    $set    = implode(', ', array_map(fn($c) => "`$c` = ?", array_keys($data)));
+    $params = [...array_values($data), $me['id']];
     run("UPDATE {$s['table']} SET $set WHERE `{$s['pk']}` = ?", $params);
 
-    if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
-        foreach ($data as $col => $value) {
-            $_SESSION['user'][$col] = $value;
-        }
+    if (is_array($_SESSION['user'] ?? null)) {
+        $_SESSION['user'] = $data + $_SESSION['user'];
     }
 
     $profile = loadProfile($me['role'], $me['id'], true);
     $profile['complete'] = isComplete($profile, $s['required']);
-    respond($code, ['profile' => $profile]);
+    respond($create ? 201 : 200, ['profile' => $profile]);
 }
 
-function createProfile(array $me): void {
-    $s = schema($me['role']);
-    $existing = loadProfile($me['role'], $me['id'], true);
-    if (!$existing) {
-        fail(404, 'Account not found');
-    }
-    if (isComplete($existing, $s['required'])) {
-        fail(409, 'Profile already exists; use PUT to update it');
-    }
-    saveProfile($me, $s, validate(jsonBody(), $s, true), 201);
-}
-
-function updateProfile(array $me): void {
-    $s = schema($me['role']);
-    if (!loadProfile($me['role'], $me['id'], true)) {
-        fail(404, 'Account not found');
-    }
-    saveProfile($me, $s, validate(jsonBody(), $s, false), 200);
-}
-
+// Routes the request.
 try {
     $method = $_SERVER['REQUEST_METHOD'];
     $path   = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
@@ -248,17 +202,17 @@ try {
     $me     = currentUser();
 
     if ($path === '/profile' || $path === '/') {
-        if ($method === 'GET')                        readOwn($me);
-        if ($method === 'POST')                       createProfile($me);
-        if ($method === 'PUT' || $method === 'PATCH') updateProfile($me);
-        fail(405, 'Method not allowed');
+        match ($method) {
+            'GET'          => readProfile($me, $me['role'], $me['id']),
+            'POST'         => saveProfile($me, true),
+            'PUT', 'PATCH' => saveProfile($me, false),
+            default        => fail(405, 'Method not allowed'),
+        };
     }
 
     if (preg_match('#^/profile/(student|mentor)/(\d+)$#', $path, $m)) {
-        if ($method !== 'GET') {
-            fail(405, 'Method not allowed');
-        }
-        readOther($me, $m[1], (int)$m[2]);
+        $method === 'GET' or fail(405, 'Method not allowed');
+        readProfile($me, $m[1], (int)$m[2]);
     }
 
     fail(404, 'Route not found');
