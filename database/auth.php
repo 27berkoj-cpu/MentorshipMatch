@@ -3,9 +3,14 @@
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/server.php';
 
-function redirectToLogin()
+function redirectToLogin(string $error = 'invalid_request', string $role = '')
 {
-    header('Location: ../mainpages/login.html');
+    $params = ['error' => $error];
+    if (in_array($role, ['student', 'mentor'], true)) {
+        $params['role'] = $role;
+    }
+
+    header('Location: ../mainpages/login.html?' . http_build_query($params));
     exit;
 }
 
@@ -33,19 +38,19 @@ if ($action !== 'login' || !in_array($role, ['student', 'mentor'], true)) {
 }
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
-    redirectToLogin();
+    redirectToLogin('invalid_email', $role);
 }
 
 $isStudent = $role === 'student';
-$database = new DBConn();
-$db = $database->get_connection();
 $table = $isStudent ? 'studentstb' : 'mentorstb';
 
 if ($password === '' || strlen($password) > 255) {
-    redirectToLogin();
+    redirectToLogin('invalid_credentials', $role);
 }
 
 try {
+    $database = new DBConn();
+    $db = $database->get_connection();
     $query = $db->prepare("SELECT * FROM {$table} WHERE email = ? LIMIT 1");
     $query->bind_param('s', $email);
     $query->execute();
@@ -53,11 +58,11 @@ try {
     $query->close();
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
-    redirectToLogin();
+    redirectToLogin('account_error', $role);
 }
 
 if (!$account || !password_verify($password, $account['password'])) {
-    redirectToLogin();
+    redirectToLogin('invalid_credentials', $role);
 }
 
 $accountId = (int) ($isStudent ? $account['student_id'] : $account['mentor_id']);

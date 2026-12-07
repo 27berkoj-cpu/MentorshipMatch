@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const flipCheckboxes = document.querySelectorAll('.sync-checkbox');
     const roles = document.querySelectorAll('input[name="role"]');
-    const message = document.getElementById('auth-message');
     let isSignUp = false;
 
     // Keep both role cards on the same side of the login/sign-up card.
@@ -53,12 +52,15 @@ document.addEventListener('DOMContentLoaded', () => {
         isSignUp = true;
         syncFlipState();
     }
-    if (message && errorMessages[params.get('error')]) {
-        message.textContent = errorMessages[params.get('error')];
-        message.hidden = false;
-        // Funciton to make error message go away after 8 seconds.
-        window.setTimeout(() => {
-            message.hidden = true;
-        }, 8000);
+    const errorMessage = errorMessages[params.get('error')];
+    if (errorMessage) {
+        window.alert(errorMessage);
+        params.delete('error');
+        const query = params.toString();
+        window.history.replaceState(
+            null,
+            '',
+            `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+        );
     }
 });
