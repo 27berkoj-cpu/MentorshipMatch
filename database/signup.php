@@ -27,14 +27,14 @@ $type      = $_POST["account_type"] ?? "";
 $firstName = trim($_POST["first_name"] ?? "");
 $lastName  = trim($_POST["last_name"] ?? "");
 
-if($_SESSION["role"] === "mentor"){ //make sure the current career field is just for mentors
-    $current_career = $_POST["current_career"] ?? "";
+$currentCareer = "";
+if ($type === "mentor") {
+    $currentCareer = trim($_POST["current_career"] ?? "");
 
-    if($current_career === "" || strlen($current_career) > 255)
-        {
+    if ($currentCareer === "" || strlen($currentCareer) > 255) {
         redirectToSignup("invalid_career", $type);
-        }
     }
+}
 
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255 || strlen($password) < 8 || strlen($password) > 72) {
@@ -71,8 +71,13 @@ try {
         redirectToSignup("email_exists", $type);
     }
     
-    $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
-    $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
+    if ($type === "mentor") {
+        $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, current_career, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
+        $stmt->bind_param("sssss", $firstName, $lastName, $email, $hash, $currentCareer);
+    } elseif ($type === "student") {
+        $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
+        $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
+    }
     $stmt->execute();
     $userId = (int) $stmt->insert_id;
     $stmt->close();
