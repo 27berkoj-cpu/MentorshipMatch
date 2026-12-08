@@ -626,35 +626,9 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
     color: #18352d;
 }
 
-.student-review .review-header {
-    padding: 18px 24px;
-    background: #fff;
-}
-
-.student-review .review-back {
-    display: inline-flex;
-    align-items: center;
-    min-height: 42px;
-    padding: 0 14px;
-    border: 1px solid #bdccc4;
-    border-radius: 7px;
-    color: #236b58;
-    font-weight: 700;
-    text-decoration: none;
-}
-
 .review-person{
     color:#000000;
     font-weight: 700;
-}
-
-.student-review .review-back:hover {
-    background: #edf5f1;
-}
-
-.student-review .review-back:focus-visible {
-    outline: 3px solid #71ada4;
-    outline-offset: 3px;
 }
 
 .student-review main {

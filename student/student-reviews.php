@@ -125,12 +125,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         <title>Student Reviews</title>
         <link rel="stylesheet" href="../style/style.css">
         <link rel="stylesheet" href="../style/dashboard.css">
+        <link rel="stylesheet" href="../style/navbar.css">
         <link rel="stylesheet" href="../style/forms.css">
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
     </head>
     <body class="student-review">
-        <header class="review-header">
-            <a class="review-back" href="sessions.php">&larr; Back to sessions</a>
+        <header class="site-header">
+            <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
+                <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
+            </a>
+            <nav class="site-nav" aria-label="Student navigation">
+                <a href="sessions.php">&larr; Back to sessions</a>
+            </nav>
         </header>
 
         <main>
