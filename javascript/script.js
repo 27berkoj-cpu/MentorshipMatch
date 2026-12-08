@@ -17,7 +17,7 @@ function HomepageAnimation() {
 
 HomepageAnimation();
 
-function OtherMainPagesAnimation(){
+function OtherMainPagesAnimation(){ 
     const mainPage = document.querySelector('.about-page, .contact-page, .container');
     const animatedExcuted = window.matchMedia('(prefers-reduced-motion: reduce)');
 

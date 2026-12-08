@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const role = params.get('role');
     const mode = params.get('mode');
-    const errorMessages = {
+    const errorMessages = { //Error message for their respective expected errors
         invalid_request: 'Please choose a valid account type and try again.',
         invalid_email: 'Enter a valid email address.',
         invalid_signup: 'Complete all required fields and choose a valid email and password.',
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         invalid_credentials: 'The email or password is incorrect.'
     };
 
-    if (role === 'mentor' || role === 'student') {
+    if (role === 'mentor' || role === 'student') { // Check if the role is valid
         document.getElementById(role).checked = true;
     }
     if (mode === 'signup') {
