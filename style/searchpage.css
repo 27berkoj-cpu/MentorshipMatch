@@ -1,0 +1,26 @@
+.results {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    border: 1px solid #ccc;
+    padding: 8px;
+    background-color: #8debeb;
+    border-radius: 30px;
+    margin: 15px;
+    box-sizing: border-box;
+}
+.entry {
+    flex: 1 1 220px;
+    min-width: 0;
+    border: 1.5px solid #000000;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #73ac81;
+    box-sizing: border-box;
+}
+body {
+    background-color: #308b4e;
+    margin: 0;
+    padding: 0;
+}
