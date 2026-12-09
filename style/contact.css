@@ -1,0 +1,93 @@
+.contact-header {
+    text-align: center;
+    margin-bottom: 28px;
+    /* Center the contact page heading and add space below it. */
+}
+
+.contact-page {
+    margin: 0;
+    background: #f7faf8;
+    color: #18352d;
+    font-family: Arial, Helvetica, sans-serif;
+    /* Set the contact page's base colors and font. */
+}
+
+.contact-content {
+    box-sizing: border-box;
+    width: min(100% - 32px, 760px);
+    margin: 48px auto;
+    padding: 36px;
+    border: 1px solid #dce8e1;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(24, 53, 45, 0.08);
+    line-height: 1.65;
+    /* Center the contact content in a readable, card-like layout. */
+}
+
+.contact-header h1 {
+    margin: 0;
+    color: #18352d;
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.2;
+    /* Style the contact page's main heading. */
+}
+
+.contact-header p {
+    margin: 10px 0 0;
+    color: #718179;
+    /* Add space above the contact page subtitle. */
+}
+
+.contact-intro,
+.contact-outro {
+    color: #52675d;
+    text-align: center;
+    /* Center the introductory and closing contact text. */
+}
+
+.contact-info {
+    margin: 28px 0;
+    padding: 24px;
+    border: 1px solid #e1eae5;
+    border-radius: 9px;
+    background: #f7faf8;
+    text-align: center;
+    /* Present contact details in a centered, shaded panel. */
+}
+
+.contact-info h2 {
+    margin: 0 0 12px;
+    color: #236b58;
+    font-size: 21px;
+    /* Highlight the contact details heading. */
+}
+
+.contact-info p {
+    margin: 10px 0 0;
+    color: #52675d;
+    /* Space and color each line of contact information. */
+}
+
+.contact-info a {
+    color: #236b58;
+    font-weight: 700;
+    /* Make contact links easy to identify. */
+}
+
+.contact-outro {
+    margin: 0;
+    /* Remove extra margin below the closing contact text. */
+}
+
+@media (max-width: 520px) {
+    /* Reduce contact panel spacing on narrow screens. */
+    .contact-content {
+        margin: 24px auto;
+        padding: 24px 18px;
+    }
+
+    .contact-info {
+        padding: 20px 16px;
+    }
+}

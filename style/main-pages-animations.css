@@ -1,0 +1,58 @@
+/* Fade main-page content in from the left. */
+body.othermainpages-intro-ready .about-page > section,
+body.othermainpages-intro-ready main:not(.about-page),
+body.othermainpages-intro-ready .container,
+body.othermainpages-intro-ready .site-header,
+body.othermainpages-intro-ready .home-footer {
+    animation: about-intro-from-left 1050ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+/* Stagger each page's header, content, and footer. */
+body.othermainpages-intro-ready .site-header {
+    animation-delay: 100ms;
+}
+
+body.othermainpages-intro-ready .about-page > section:nth-child(1) {
+    animation-delay: 240ms;
+}
+
+body.othermainpages-intro-ready .about-page > section:nth-child(2) {
+    animation-delay: 400ms;
+}
+
+body.othermainpages-intro-ready main:not(.about-page),
+body.othermainpages-intro-ready .container {
+    animation-delay: 240ms;
+}
+
+body.othermainpages-intro-ready .home-footer {
+    animation-delay: 400ms;
+}
+
+body.othermainpages-intro-ready .about-page ~ .home-footer {
+    animation-delay: 560ms;
+}
+
+/* Define the About page's left-to-right fade-and-slide effect. */
+@keyframes about-intro-from-left {
+    from {
+        opacity: 0;
+        transform: translateX(-32px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.othermainpages-intro-ready .site-header,
+    body.othermainpages-intro-ready .about-page > section,
+    body.othermainpages-intro-ready main:not(.about-page),
+    body.othermainpages-intro-ready .container,
+    body.othermainpages-intro-ready .home-footer {
+        transition: none;
+        animation: none;
+    }
+}

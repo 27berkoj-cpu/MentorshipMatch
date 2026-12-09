@@ -127,6 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         <link rel="stylesheet" href="../style/dashboard.css">
         <link rel="stylesheet" href="../style/navbar.css">
         <link rel="stylesheet" href="../style/forms.css">
+        <link rel="stylesheet" href="../style/student-reviews.css">
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
     </head>
     <body class="student-review">

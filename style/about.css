@@ -1,0 +1,94 @@
+.about-page {
+    box-sizing: border-box;
+    width: min(100% - 32px, 760px);
+    margin: 48px auto;
+    padding: 36px;
+    border: 1px solid #c6d8d0;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #18352d;
+    box-shadow: 0 12px 32px rgba(24, 53, 45, 0.1);
+    line-height: 1.65;
+    /* Style the About page with spacing, a border, a background, and a shadow. */
+}
+
+.about-page h1,
+.about-page h2,
+.about-page h3 {
+    line-height: 1.25;
+    /* Set a line height of 1.25 for About page headings. */
+}
+
+.about-page h1 {
+    margin: 0 0 28px;
+    font-size: 32px;
+    /* Set the margin and font size for the About page's h1 heading. */
+}
+
+.about-page h2 {
+    margin: 0 0 12px;
+    color: #236b58;
+    font-size: 23px;
+    /* Set the margin, color, and font size for About page h2 headings. */
+}
+
+.about-page p {
+    margin: 0 0 14px;
+    /* Set the margin for About page paragraphs. */
+}
+
+.about-process {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid #d8e3de;
+    /* Add spacing and a border to the About process section. */
+}
+
+.about-steps {
+    display: grid;
+    gap: 0;
+    margin: 20px 0 0;
+    padding-left: 28px;
+    /* Arrange the About steps in a grid. */
+}
+
+.about-steps li {
+    padding: 16px 0 16px 8px;
+    border-bottom: 1px solid #e2eae6;
+    /* Set padding and a border for each item in the About steps list. */
+}
+
+.about-steps li:last-child {
+    border-bottom: 0;
+    /* Remove the border from the last list item. */
+}
+
+.about-steps li::marker {
+    color: #236b58;
+    font-weight: 700;
+    /* Set the color and font weight of the list item markers. */
+}
+
+.about-steps h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    /* Set the margin and font styling for About step headings. */
+}
+
+.about-steps p:last-child {
+    margin-bottom: 0;
+    /* Remove the bottom margin from the last paragraph in each About step. */
+}
+
+@media (max-width: 480px) {
+    /* Reduce spacing and heading sizes on narrow screens. */
+    .about-page {
+        margin: 24px auto;
+        padding: 24px 20px;
+    }
+
+    .about-page h1 {
+        font-size: 28px;
+    }
+}

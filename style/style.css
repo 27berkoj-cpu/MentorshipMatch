@@ -6,12 +6,13 @@ footer {
     margin-top: 5px;
     font-size: 18px;
 
-    p{
+    p {
         margin: 5px 0;
         /* Add spacing between footer paragraphs. */
     }
     /* Style the footer with spacing, color, and readable text. */
 }
+
 .footer-image {
     display: block;
     margin: 0 auto 12px;
@@ -23,13 +24,54 @@ footer {
     margin: 0 auto 12px;
 }
 
-
-body{
-    color:white;
+body {
+    color: white;
     background-color: #ffffff;
     font-family: Arial, Helvetica, sans-serif;
-
     /* Set the text and background colors and use a sans-serif font. */
+}
+
+/* Add spacing and colors specific to the home page. */
+
+footer {
+    background-color: #222;
+    color: black;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    font-size: 14px;
+}
+
+footer p {
+    margin: 5px 0;
+}
+
+footer {
+    /* Change this color to adjust the footer background */
+    background-color: #8bb681;
+}
+
+.home-footer {
+    margin: 0;
+    padding: 32px 24px;
+    border-top: 1px solid #e1eae5;
+    background: #fff;
+    color: #6e7e76;
+    text-align: center;
+}
+
+.home-footer .site-brand {
+    display: inline-block;
+}
+
+.home-footer p {
+    margin: 9px 0;
+    font-size: 13px;
+}
+
+.home-footer small {
+    color: #000000;
+    font-size: 16px;
 }
 
 body.home-page {
@@ -37,16 +79,12 @@ body.home-page {
     background: #f7faf8;
     color: #18352d;
     font-family: Arial, Helvetica, sans-serif;
-
-    /* Add spacing and colors specific to the home page. */
 }
-
 
 .home-page *,
 .home-page *::before,
 .home-page *::after {
     box-sizing: border-box;
-
     /* Include padding and borders in each element's width and height. */
 }
 
@@ -54,38 +92,6 @@ body.home-page {
     outline: 3px solid #54ae91;
     outline-offset: 3px;
     /* Show an outline when a link receives keyboard focus. */
-}
-
-/*Give the headline and photo room to sit side by side on larger screens. */
-.home-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    align-items: center;
-    gap: 48px;
-    width: min(100% - 48px, 1200px);
-    min-height: 550px;
-    margin: 0 auto;
-    padding: 68px 0;
-}
-
-.home-hero-image {
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: 18px;
-    /* Sets the image to have a shape of 4/3 and rounded corners */
-}
-
-.home-hero-image img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    /* Controls how the picture fills in tkaing up all the space given */
-}
-
-.home-hero-content {
-    max-width: 640px;
-    /* Limit the hero content to a maximum width of 640px. */
 }
 
 /* Fade the homepage header, sections, and footer upward in sequence. */
@@ -125,158 +131,49 @@ body.home-page {
     animation-delay: 680ms;
 }
 
-/* Fade main-page content in from the left. */
-body.othermainpages-intro-ready .about-page > section,
-body.othermainpages-intro-ready main:not(.about-page),
-body.othermainpages-intro-ready .container,
-body.othermainpages-intro-ready .site-header,
-body.othermainpages-intro-ready .home-footer {
-    animation: about-intro-from-left 1050ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
-}
-
-/* Stagger each page's header, content, and footer. */
-body.othermainpages-intro-ready .site-header {
-    animation-delay: 100ms;
-}
-
-body.othermainpages-intro-ready .about-page > section:nth-child(1) {
-    animation-delay: 240ms;
-}
-
-body.othermainpages-intro-ready .about-page > section:nth-child(2) {
-    animation-delay: 400ms;
-}
-
-body.othermainpages-intro-ready main:not(.about-page),
-body.othermainpages-intro-ready .container {
-    animation-delay: 240ms;
-}
-
-body.othermainpages-intro-ready .home-footer {
-    animation-delay: 400ms;
-}
-
-body.othermainpages-intro-ready .about-page ~ .home-footer {
-    animation-delay: 560ms;
-}
-
 /* Define the homepage's upward fade-and-slide effect. */
 @keyframes home-intro-up {
     from {
         opacity: 0;
         transform: translateY(18px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* Define the About page's left-to-right fade-and-slide effect. */
-@keyframes about-intro-from-left {
-    from {
-        opacity: 0;
-        transform: translateX(-32px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-.about-page {
-    box-sizing: border-box;
-    width: min(100% - 32px, 760px);
-    margin: 48px auto;
-    padding: 36px;
-    border: 1px solid #c6d8d0;
-    border-radius: 8px;
-    background-color: #fff;
-    color: #18352d;
-    box-shadow: 0 12px 32px rgba(24, 53, 45, 0.1);
-    line-height: 1.65;
-    /* Style the About page with spacing, a border, a background, and a shadow. */
-}
-
-.about-page h1,
-.about-page h2,
-.about-page h3 {
-    line-height: 1.25;
-    /* Set a line height of 1.25 for About page headings. */
-}
-
-.about-page h1 {
-    margin: 0 0 28px;
-    font-size: 32px;
-    /* Set the margin and font size for the About page's h1 heading. */
-}
-
-.about-page h2 {
-    margin: 0 0 12px;
-    color: #236b58;
-    font-size: 23px;
-    /* Set the margin, color, and font size for About page h2 headings. */
-}
-
-.about-page p {
-    margin: 0 0 14px;
-    /* Set the margin for About page paragraphs. */
-}
-
-.about-process {
-    margin-top: 32px;
-    padding-top: 28px;
-    border-top: 1px solid #d8e3de;
-    /* Add spacing and a border to the About process section. */
-}
-
-.about-steps {
+/*Give the headline and photo room to sit side by side on larger screens. */
+.home-hero {
     display: grid;
-    gap: 0;
-    margin: 20px 0 0;
-    padding-left: 28px;
-    /* Arrange the About steps in a grid. */
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: 48px;
+    width: min(100% - 48px, 1200px);
+    min-height: 550px;
+    margin: 0 auto;
+    padding: 68px 0;
 }
 
-.about-steps li {
-    padding: 16px 0 16px 8px;
-    border-bottom: 1px solid #e2eae6;
-    /* Set padding and a border for each item in the About steps list. */
+.home-hero-image {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    /* Sets the image to have a shape of 4/3 and rounded corners */
 }
 
-.about-steps li:last-child {
-    border-bottom: 0;
-    /* Remove the border from the last list item. */
+.home-hero-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Controls how the picture fills in tkaing up all the space given */
 }
 
-.about-steps li::marker {
-    color: #236b58;
-    font-weight: 700;
-    /* Set the color and font weight of the list item markers. */
-}
-
-.about-steps h3 {
-    margin: 0 0 8px;
-    font-size: 18px;
-    font-weight: 700;
-    /* Set the margin and font styling for About step headings. */
-}
-
-.about-steps p:last-child {
-    margin-bottom: 0;
-    /* Remove the bottom margin from the last paragraph in each About step. */
-}
-
-@media (max-width: 480px) {
-    /* Reduce spacing and heading sizes on narrow screens. */
-    .about-page {
-        margin: 24px auto;
-        padding: 24px 20px;
-    }
-
-    .about-page h1 {
-        font-size: 28px;
-    }
+.home-hero-content {
+    max-width: 640px;
+    /* Limit the hero content to a maximum width of 640px. */
 }
 
 .home-kicker {
@@ -377,11 +274,10 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
     /* Set the spacing, color, and font size for the trust note. */
 }
 
+/* Keep these sections broad, with a little space at the edges. */
 .home-benefits,
 .home-steps {
-    /* Keep these sections broad, with a little space at the edges. */
     padding: 88px max(24px, 5vw);
-
 }
 
 .home-section-heading .home-kicker {
@@ -402,11 +298,11 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
 
 .home-section-heading h2,
 .home-final-cta h2 {
-    /* Keep section titles responsive and easy to read. */
     margin: 0;
     color: #18352d;
     letter-spacing: -1px;
     line-height: 1.2;
+    /* Keep section titles responsive and easy to read. */
 }
 
 .home-section-heading h2 {
@@ -566,7 +462,6 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
 .home-final-cta h2 {
     color: #fff;
     /* Set the final call-to-action heading to white. */
-
 }
 
 .home-final-cta > div > p:last-child {
@@ -588,247 +483,6 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
     /* Slightly tint the light button on hover. */
 }
 
-.student-review{
-    h1{
-        color:#000000;
-        align-items: center;
-    }
-}
-    .star-rating{
-    display: inline-flex;
-     flex-direction: row-reverse; /*This reverses the order of the stars back to 1 to 5 instead of 5 to 1 */
-    gap: 4px;
-    border: none;
-    }
-    /* Get rid of the radio circles */
-    .star-rating input{
-        display: none;
-    }
-
-    /* style for the stars */
-    .star-rating label{
-        font-size: 32px;
-        color: gold;
-        cursor: pointer;
-        transition: color 0.25s;
-    }
-
-    /* Highlight the hover stars and the stars that are already checked */
-    .star-rating label:hover,
-    .star-rating label:hover ~ label,
-    .star-rating input:checked ~ label {
-      color: #ffb400;
-    }
-
-.student-review {
-    margin: 0;
-    background: #f7faf8;
-    color: #18352d;
-}
-
-.review-person{
-    color:#000000;
-    font-weight: 700;
-}
-
-.student-review main {
-    display: grid;
-    min-height: calc(100vh - 220px);
-    place-items: center;
-    padding: 44px 24px 52px;
-}
-
-.student-review .review-shell {
-    width: min(100%, 760px);
-}
-
-.student-review .review-heading {
-    margin-bottom: 22px;
-}
-
-.student-review .review-heading h1 {
-    margin: 0;
-    color: #18352d;
-    font-size: clamp(30px, 5vw, 42px);
-    letter-spacing: -1px;
-    line-height: 1.12;
-}
-
-.student-review .student-reviews {
-    box-sizing: border-box;
-    display: grid;
-    gap: 24px;
-    padding: 32px;
-    border: 1px solid #dce8e1;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 16px 40px rgba(24, 53, 45, 0.09);
-}
-
-.student-review .student-reviews [role="status"],
-.student-review .student-reviews [role="alert"] {
-    margin: 0;
-    padding: 12px 16px;
-    border: 1px solid;
-    border-radius: 8px;
-}
-
-.student-review .student-reviews [role="status"] {
-    border-color: #a3cfbb;
-    background: #d1e7dd;
-    color: #0f5132;
-}
-
-.student-review .student-reviews [role="alert"] {
-    border-color: #f1aeb5;
-    background: #f8d7da;
-    color: #842029;
-}
-
-.student-review .star-rating {
-    display: block;
-    min-width: 0;
-    margin: 0;
-    padding: 0 0 4px;
-    border: 0;
-}
-
-.student-review .star-options {
-    display: flex;
-    width: fit-content;
-    flex-direction: row-reverse;
-    gap: 4px;
-    margin-top: 8px;
-}
-
-.student-review .star-rating legend,
-.student-review .review-field label {
-    color: #29483d;
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.student-review .star-rating label {
-    padding: 2px;
-    color: #cbd8d1;
-    font-size: 42px;
-    line-height: 1;
-}
-
-.student-review .star-rating input {
-    position: absolute;
-    display: block;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-}
-
-.student-review .star-rating label:hover,
-.student-review .star-rating label:hover ~ label,
-.student-review .star-rating input:checked ~ label {
-    color: #e5a820;
-}
-
-.student-review .star-rating input:focus-visible + label {
-    outline: 3px solid #71ada4;
-    outline-offset: 3px;
-    border-radius: 4px;
-}
-
-.student-review .review-field {
-    display: grid;
-    gap: 9px;
-}
-
-.student-review .review-field textarea {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 150px;
-    resize: vertical;
-    padding: 14px 16px;
-    border: 1px solid #bdccc4;
-    border-radius: 8px;
-    background: #fbfdfc;
-    color: #18352d;
-    font: inherit;
-    line-height: 1.55;
-}
-
-.student-review .review-field textarea::placeholder {
-    color: #8b9b94;
-}
-
-.student-review .review-field textarea:focus {
-    outline: 3px solid rgba(113, 173, 164, 0.28);
-    border-color: #236b58;
-    background: #fff;
-}
-
-.student-review .review-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.student-review .review-submit {
-    min-height: 48px;
-    padding: 12px 22px;
-    border: 0;
-    border-radius: 7px;
-    background: #236b58;
-    box-shadow: 0 5px 12px rgba(35, 107, 88, 0.14);
-    color: #fff;
-    font: inherit;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background 160ms ease, transform 160ms ease;
-}
-
-.student-review .review-submit:hover {
-    background: #184f40;
-    transform: translateY(-1px);
-}
-
-.student-review .review-submit:focus-visible {
-    outline: 3px solid #71ada4;
-    outline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-    .student-review main {
-        align-items: start;
-        padding: 30px 16px 38px;
-    }
-
-    .student-review .student-reviews {
-        gap: 20px;
-        padding: 24px 20px;
-    }
-
-    .student-review .star-rating label {
-        font-size: 36px;
-    }
-
-    .student-review .review-actions {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .student-review .review-submit {
-        width: 100%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .student-review .star-rating label,
-    .student-review .review-submit {
-        transition: none;
-    }
-}
-
 @media (max-width: 850px) {
     /* Adjust the hero and steps layouts for medium-sized screens. */
     .home-hero {
@@ -841,7 +495,6 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
         gap: 20px;
         max-width: 560px;
     }
-
 }
 
 @media (max-width: 640px) {
@@ -911,148 +564,8 @@ body.othermainpages-intro-ready .about-page ~ .home-footer {
     .home-button,
     .home-page.intro-ready .site-header,
     .home-page.intro-ready main > section,
-    .home-page.intro-ready .home-footer,
-    body.othermainpages-intro-ready .site-header,
-    body.othermainpages-intro-ready .about-page > section,
-    body.othermainpages-intro-ready main:not(.about-page),
-    body.othermainpages-intro-ready .container,
-    body.othermainpages-intro-ready .home-footer {
+    .home-page.intro-ready .home-footer {
         transition: none;
         animation: none;
     }
-}
-
-.contact-header {
-    text-align: center;
-    margin-bottom: 28px;
-    /* Center the contact page heading and add space below it. */
-}
-
-.contact-page {
-    margin: 0;
-    background: #f7faf8;
-    color: #18352d;
-    font-family: Arial, Helvetica, sans-serif;
-    /* Set the contact page's base colors and font. */
-}
-
-.contact-content {
-    box-sizing: border-box;
-    width: min(100% - 32px, 760px);
-    margin: 48px auto;
-    padding: 36px;
-    border: 1px solid #dce8e1;
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 12px 32px rgba(24, 53, 45, 0.08);
-    line-height: 1.65;
-    /* Center the contact content in a readable, card-like layout. */
-}
-
-.contact-header h1 {
-    margin: 0;
-    color: #18352d;
-    font-size: clamp(28px, 4vw, 36px);
-    line-height: 1.2;
-    /* Style the contact page's main heading. */
-}
-
-.contact-header p {
-    margin: 10px 0 0;
-    color: #718179;
-    /* Add space above the contact page subtitle. */
-}
-
-.contact-intro,
-.contact-outro {
-    color: #52675d;
-    text-align: center;
-    /* Center the introductory and closing contact text. */
-}
-
-.contact-info {
-    margin: 28px 0;
-    padding: 24px;
-    border: 1px solid #e1eae5;
-    border-radius: 9px;
-    background: #f7faf8;
-    text-align: center;
-    /* Present contact details in a centered, shaded panel. */
-}
-
-.contact-info h2 {
-    margin: 0 0 12px;
-    color: #236b58;
-    font-size: 21px;
-    /* Highlight the contact details heading. */
-}
-
-.contact-info p {
-    margin: 10px 0 0;
-    color: #52675d;
-    /* Space and color each line of contact information. */
-}
-
-.contact-info a {
-    color: #236b58;
-    font-weight: 700;
-    /* Make contact links easy to identify. */
-}
-
-.contact-outro {
-    margin: 0;
-    /* Remove extra margin below the closing contact text. */
-}
-
-@media (max-width: 520px) {
-    /* Reduce contact panel spacing on narrow screens. */
-    .contact-content {
-        margin: 24px auto;
-        padding: 24px 18px;
-    }
-
-    .contact-info {
-        padding: 20px 16px;
-    }
-}
-
-footer {
-    background-color: #222;
-    color: black;
-    text-align: center;
-    padding: 20px;
-    margin-top: 40px;
-    font-size: 14px;
-}
-
-footer p {
-    margin: 5px 0;
-}
-
-footer{
-    /* Change this color to adjust the footer background */
-    background-color: #8bb681;
-}
-
-.home-footer {
-    margin: 0;
-    padding: 32px 24px;
-    border-top: 1px solid #e1eae5;
-    background: #fff;
-    color: #6e7e76;
-    text-align: center;
-}
-
-.home-footer .site-brand {
-    display: inline-block;
-}
-
-.home-footer p {
-    margin: 9px 0;
-    font-size: 13px;
-}
-
-.home-footer small {
-    color: #000000;
-    font-size: 16px;
 }
