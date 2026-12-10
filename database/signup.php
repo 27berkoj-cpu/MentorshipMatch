@@ -51,6 +51,8 @@ if ($type === "student") {
     $table = "studentstb";
 } elseif ($type === "mentor") {
     $table = "mentorstb";
+} elseif ($type === "admin"){
+    $table = "adminstb";
 } else {
     redirectToSignup("invalid_request");
 }
