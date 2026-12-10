@@ -43,7 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
         invalid_career: 'Please enter your current career',
         email_exists: 'An account with that email already exists.',
         account_error: 'We could not process your account. Please try again.',
-        invalid_credentials: 'The email or password is incorrect.'
+        invalid_credentials: 'The email or password is incorrect.',
+        invalid_role: 'Please select a role to login' //unlike this error will be utilized but it is a good precaution
     };
 
     if (role === 'mentor' || role === 'student') { // Check if the role is valid

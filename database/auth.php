@@ -6,7 +6,7 @@ require_once __DIR__ . '/server.php';
 function redirectToLogin(string $error = 'invalid_request', string $role = '')
 {
     $params = ['error' => $error];
-    if (in_array($role, ['student', 'mentor'], true)) {
+    if (in_array($role, ['student', 'mentor','admin'], true)) {
         $params['role'] = $role;
     }
 
@@ -18,7 +18,7 @@ function startSession(int $id, string $role, array $data): void
 {
     session_regenerate_id(true);
     $_SESSION['user'] = array_merge($data, ['id' => $id, 'role' => $role]);
-    unset($_SESSION['student_id'], $_SESSION['mentor_id']);
+    unset($_SESSION['student_id'], $_SESSION['mentor_id'] ,$_SESSION['admin_id']);
     $_SESSION[$role . '_id'] = $id;
     $_SESSION['role'] = $role;
     $_SESSION['created'] = true;
@@ -33,20 +33,33 @@ $role = $_POST['role'] ?? '';
 $email = strtolower(trim($_POST['email'] ?? ''));
 $password = $_POST['password'] ?? '';
 
-if ($action !== 'login' || !in_array($role, ['student', 'mentor'], true)) {
+if ($action !== 'login' || !in_array($role, ['student', 'mentor','admin'], true)) {
     redirectToLogin();
 }
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
     redirectToLogin('invalid_email', $role);
 }
-
-$isStudent = $role === 'student';
-$table = $isStudent ? 'studentstb' : 'mentorstb';
-
 if ($password === '' || strlen($password) > 255) {
     redirectToLogin('invalid_credentials', $role);
 }
+$isAdmin = $role === 'admin';
+$isMentor = $role ==='mentor';
+$isStudent = $role === 'student';
+
+if($role === 'student'){ //find a more efficient method
+    $table = 'studentstb';
+}
+elseif($role === 'mentor'){
+    $table = 'mentorstb';
+}
+elseif($role === 'admin'){
+    $table = 'admin';
+}
+else{
+    redirectToLogin('invalid_role',$role);
+}
+
 
 try {
     $database = new DBConn();
@@ -65,7 +78,7 @@ if (!$account || !password_verify($password, $account['password'])) {
     redirectToLogin('invalid_credentials', $role);
 }
 
-$accountId = (int) ($isStudent ? $account['student_id'] : $account['mentor_id']);
+$accountId = (int) ($isStudent ? $account['student_id'], $isMentor ? $account['mentor_id'], $isAdmin ? $account['admin_id'] );  //NOT FINISHED
 
 $sessionData = [
     'email' => $account['email'],
@@ -73,11 +86,12 @@ $sessionData = [
     'last_name' => $account['last_name'],
 ];
 if ($isStudent) {
-    $sessionData['aca_goal'] = $account['aca_goal'];
-} else {
+    //add student_fields data
+} elseif($isMentor) {
     $sessionData['current_career'] = $account['current_career'];
-    $sessionData['field'] = $account['field'];
-}
+    //add mentor_fields data
+
+    }
 startSession($accountId, $role, $sessionData);
 
 header('Location: ' . ($isStudent ? '../student/student-homepage.html' : '../mentor/mentor-homepage.html'));
