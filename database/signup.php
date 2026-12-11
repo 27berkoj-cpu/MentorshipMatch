@@ -8,7 +8,7 @@ function redirectToSignup(string $error = "invalid_request", string $role = ""):
         "error" => $error,
         "mode" => "signup",
     ];
-    if (in_array($role, ["student", "mentor"], true)) {
+    if (in_array($role, ["student", "mentor", "admin"], true)) {
         $params["role"] = $role;
     }
 
@@ -23,35 +23,35 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 $email     = strtolower(trim($_POST["email"] ?? ""));
 $password  = $_POST["password"] ?? "";
-$type      = $_POST["account_type"] ?? "";
+$role      = $_POST["account_type"] ?? "";
 $firstName = trim($_POST["first_name"] ?? "");
 $lastName  = trim($_POST["last_name"] ?? "");
 
 $currentCareer = "";
-if ($type === "mentor") {
+if ($role === "mentor") {
     $currentCareer = trim($_POST["current_career"] ?? "");
 
     if ($currentCareer === "" || strlen($currentCareer) > 255) {
-        redirectToSignup("invalid_career", $type);
+        redirectToSignup("invalid_career", $role);
     }
 }
 
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255 || strlen($password) < 8 || strlen($password) > 72) {
-    redirectToSignup("invalid_signup", $type);
+    redirectToSignup("invalid_signup", $role);
 }
 
 if ($firstName === "" || $lastName === "" || strlen($firstName) > 255 || strlen($lastName) > 255) {
-    redirectToSignup("invalid_signup", $type);
+    redirectToSignup("invalid_signup", $role);
 }
 
 
 
-if ($type === "student") {
+if ($role === "student") {
     $table = "studentstb";
-} elseif ($type === "mentor") {
+} elseif ($role === "mentor") {
     $table = "mentorstb";
-} elseif ($type === "admin"){
+} elseif ($role === "admin"){
     $table = "adminstb";
 } else {
     redirectToSignup("invalid_request");
@@ -70,15 +70,17 @@ try {
     $emailCheck->close();
 
     if ($emailExists) {
-        redirectToSignup("email_exists", $type);
+        redirectToSignup("email_exists", $role);
     }
     
-    if ($type === "mentor") {
+    if ($role === "mentor") {
         $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, current_career, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
         $stmt->bind_param("sssss", $firstName, $lastName, $email, $hash, $currentCareer);
-    } elseif ($type === "student") {
+    } elseif ($role === "student" || $role === "admin") {
         $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
         $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
+    } else {
+        redirectToSignup("invalid_request");
     }
     $stmt->execute();
     $userId = (int) $stmt->insert_id;
@@ -90,11 +92,11 @@ try {
         'email' => $email,
         'first_name' => $firstName,
         'last_name' => $lastName,
-        'role' => $type,
+        'role' => $role,
     ];
-    unset($_SESSION['student_id'], $_SESSION['mentor_id']);
-    $_SESSION[$type . '_id'] = $userId;
-    $_SESSION['role'] = $type;
+    unset($_SESSION['student_id'], $_SESSION['mentor_id'], $_SESSION['admin_id']);
+    $_SESSION[$role . '_id'] = $userId;
+    $_SESSION['role'] = $role;
     $_SESSION['created'] = true;
 
     if (!function_exists('proc_open')) {
@@ -107,7 +109,7 @@ try {
             $emailScript,
             $email,
             trim($firstName . ' ' . $lastName),
-            $type,
+            $role,
             '',
             '',
             '',
@@ -132,7 +134,7 @@ try {
         }
     }
 
-    if ($type === 'student') {
+    if ($role === 'student') {
         header('Location: ../student/student-homepage.html');
     } else {
         header('Location: ../mentor/mentor-homepage.html');
@@ -141,8 +143,8 @@ try {
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
     if ($e->getCode() == 1062) {
-        redirectToSignup("email_exists", $type);
+        redirectToSignup("email_exists", $role);
     } else {
-        redirectToSignup("account_error", $type);
+        redirectToSignup("account_error", $role);
     }
 }

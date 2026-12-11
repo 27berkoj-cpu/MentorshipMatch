@@ -54,10 +54,10 @@ elseif($role === 'mentor'){
     $table = 'mentorstb';
 }
 elseif($role === 'admin'){
-    $table = 'admin';
+    $table = 'adminstb';
 }
 else{
-    redirectToLogin('invalid_role',$role);
+    redirectToLogin('invalid_credentials',$role);
 }
 
 
@@ -78,7 +78,7 @@ if (!$account || !password_verify($password, $account['password'])) {
     redirectToLogin('invalid_credentials', $role);
 }
 
-$accountId = (int) ($isStudent ? $account['student_id'], $isMentor ? $account['mentor_id'], $isAdmin ? $account['admin_id'] );  //NOT FINISHED
+$accountId = (int) $account[$role . '_id'];
 
 $sessionData = [
     'email' => $account['email'],

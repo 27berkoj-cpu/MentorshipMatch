@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
         invalid_role: 'Please select a role to login' //unlike this error will be utilized but it is a good precaution
     };
 
-    if (role === 'mentor' || role === 'student') { // Check if the role is valid
+    if (role === 'mentor' || role === 'student' || role === 'admin') { // Check if the role is valid
         document.getElementById(role).checked = true;
     }
     if (mode === 'signup') {
@@ -56,7 +56,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const errorMessage = errorMessages[params.get('error')];
     if (errorMessage) {
-        window.alert(errorMessage);
+        const message = document.getElementById('auth-message');
+        if (message) {
+            message.textContent = errorMessage;
+            message.hidden = false;
+            window.setTimeout(() => {
+                message.hidden = true;
+            }, 8000);
+        }
         params.delete('error');
         const query = params.toString();
         window.history.replaceState(
