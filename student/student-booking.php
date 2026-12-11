@@ -29,15 +29,18 @@ $nextSlot = date('Y-m-d\TH:i', (int) (ceil(time() / 900) * 900));
 
 // Load mentors once so the list can be displayed and submitted IDs can be checked.
 try {
-    $result = $db->query(
+    $mentorQuery = $db->prepare(
         'SELECT mentor_id AS id, first_name, last_name, email, rating
          FROM mentorstb
          ORDER BY first_name, last_name'
     );
+    $mentorQuery->execute();
+    $result = $mentorQuery->get_result();
     while ($mentor = $result->fetch_assoc()) {
         $mentors[] = $mentor;
     }
     $result->free();
+    $mentorQuery->close();
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
     $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
@@ -81,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         }
 
         try {
+            // Prepared statement required: submitted booking values are bound below.
             $insert = $db->prepare(
                 'INSERT INTO session_requests
                     (student_id, mentor_id, session_datetime, duration, session_type, status, created_at)
