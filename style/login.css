@@ -35,10 +35,10 @@ body *::after {
     grid-area: 2 / 1;
     width: min(440px, calc(100% - 40px));
     padding: 10px 14px;
-    border: 1px solid #e8b8bf;
-    border-radius: 6px;
-    background: #fff5f6;
-    color: #b00020;
+    border: 1px solid #58373c;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #ff002f;
     font-weight: 700;
     text-align: center;
 }

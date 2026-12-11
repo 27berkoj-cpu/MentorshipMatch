@@ -30,7 +30,7 @@ $nextSlot = date('Y-m-d\TH:i', (int) (ceil(time() / 900) * 900));
 // Load mentors once so the list can be displayed and submitted IDs can be checked.
 try {
     $mentorQuery = $db->prepare(
-        'SELECT mentor_id AS id, first_name, last_name, email, rating
+        'SELECT mentor_id AS id, first_name, last_name, email, current_career, rating
          FROM mentorstb
          ORDER BY first_name, last_name'
     );
@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a href="student-homepage.html">Dashboard</a>
-                <a href="mentors-browse.html">Find mentors</a>
+                <a href="browsing-system.html">Find mentors</a>
                 <a class="is-current" href="student-booking.php" aria-current="page">Book a session</a>
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
@@ -284,11 +284,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                     <?php foreach ($mentors as $mentor): ?>
                         <?php
                             $fullName = trim($mentor['first_name'] . ' ' . $mentor['last_name']);
-                            $rating = trim($mentor['rating'] ?? '');
-                            $field = trim($mentor['field'] ?? '');
+                            $currentCareer = trim($mentor['current_career'] ?? '');
                             $details = array_filter([
-                            $currentCareer === '' ? '' : '' . $currentCareer,
-                               // $field === '' ? '' : 'Field: ' . $field,
+                                $currentCareer === '' ? '' : 'Career: ' . $currentCareer,
                             ]);
                             $label = $fullName . ($details ? ' - ' . implode(' | ', $details) : '');
                         ?>
