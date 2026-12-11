@@ -25,9 +25,11 @@
 <div class="container">
     <input type="radio" name="role" id="student" checked>
     <input type="radio" name="role" id="mentor">
+    <input type="radio" name="role" id="admin">
     <div class="tab">
         <label for="student">Student</label>
         <label for="mentor">Mentor</label>
+        <label for="admin">Admin</label>
     </div>
 <div id="auth-message" class="auth-message" role="alert" hidden></div>
     <div class="student-container">
@@ -169,6 +171,76 @@
 
                             Have an Account?<br>
                             <label for="mentor-flip">
+                                <span class="flip-sign">Login!</span>
+                            </label>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="admin-container">
+        <input type="checkbox" id="admin-flip" class="sync-checkbox">
+
+        <div class="card-wrap">
+            <div class="card">
+                <div class="login-container">
+                    <div class="top">
+                        <h3>Admin Login</h3>
+                    </div>
+
+                    <div class="bottom">
+                        <form method="post" action="../database/auth.php">
+                            <input type="hidden" name="action" value="login">
+                            <input type="hidden" name="role" value="admin">
+                            Please input an email<br>
+                            <input type="email" name="email" placeholder="example@gmail.com" autocomplete="email" required>
+                            <br><br>
+
+                            Please input a password<br>
+                            <div class="password-wrapper">
+                                <input type="password" name="password" minlength="8" maxlength="255" autocomplete="current-password" required>
+                                <button type="button" class="toggle-password" aria-pressed="false" aria-label="Show password">Show</button>
+                            </div>
+
+                            <input type="submit" value="submit">
+                            <br>
+
+                            No Account?<br>
+                            <label for="admin-flip">
+                                <span class="flip-sign">Sign Up!</span>
+                            </label>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="signup-container">
+                    <div class="top">
+                        <h3>Admin Sign-Up</h3>
+                    </div>
+
+                    <div class="bottom">
+                        <form method="post" action="../database/signup.php">
+                            <input type="hidden" name="account_type" value="admin">
+                            First name<br>
+                            <input type="text" name="first_name" maxlength="255" autocomplete="given-name" required>
+                            Last name<br>
+                            <input type="text" name="last_name" maxlength="255" autocomplete="family-name" required>
+                            Email<br>
+                            <input type="email" name="email" placeholder="example@gmail.com" autocomplete="email" required>
+                            <br><br>
+
+                            Please input a password<br>
+                            <div class="password-wrapper">
+                                <input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                                <button type="button" class="toggle-password" aria-pressed="false" aria-label="Show password">Show</button>
+                            </div>
+
+                            <input type="submit" value="submit">
+                            <br>
+
+                            Have an Account?<br>
+                            <label for="admin-flip">
                                 <span class="flip-sign">Login!</span>
                             </label>
                         </form>
