@@ -1,9 +1,38 @@
-<!DOCTYPE html>
+<?php
+
+require_once __DIR__. '/../database/session.php';
+require_once __DIR__ . '/../database/server.php'; //grab the files need to access database and the session
+
+if(empty($_SESSION['user']) || ($_SESSION['user']['role']) !== 'student'){ //redirect user to signup if they are not signed in as a student
+    header('Location: ../mainpages/login.html');
+    exit;
+}
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); //set up database connection and load query error handling
+$database = new DBConn();
+$db = $database->get_connection();
+
+$errors = [];
+$mentors = [];
+$mentorLoadError = '';
+
+try{ //continue from this 12/14
+    $query $db-> prepare(SELECT CONTACT_WS(\'\',m.first_name,m.last_name) AS mentor, m.curret_career as current career
+    FROM mentorstb '));
+    if (!$query){
+        throw new RuntimeException('Unable to prepare session query: ' . $db->error);
+    }
+}
+
+
+
+
+?><!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Mentors</title>
+        <title>Find Mentors</title>
         <link rel="stylesheet" href="../style/style.css">
         <link rel="stylesheet" href="../style/dashboard.css">
         <link rel="stylesheet" href="../style/navbar.css">
@@ -18,7 +47,7 @@
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a href="student-homepage.html">Dashboard</a>
-                <a class="is-current" href="mentors-browse.html" aria-current="page">Find mentors</a>
+                <a class="is-current" href="browsing-system.php" aria-current="page">Find mentors</a>
                 <a href="student-booking.php">Book a session</a>
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
@@ -26,25 +55,25 @@
             </nav>
         </header>
 
-        <h1>Search Page</h1>
+    <main class="browsing-box">
     <div class="searchbar">
-        <input type="text" placeholder="Search...">
-        <button type="submit">Search</button>
+        <input class="search" type="text" placeholder="Search...">
+        <button class="search button" type="submit">Search</button>
     </div>
     <section>
-        <h2>Search Results</h2>
         <div class="results"> <!-- Give class results flexbox so results display in in a grid horizontally. -->
             <!-- Display results here -->
             <!-- Example result -->
-            <div class="entry">
-                <h3>Mentor Name</h3>
-                <p>Dude info</p> <!--We only need 1 since it'll be duplicated with a foreach loop-->
+            <div class="entry">            
+                <img src="../Images/index.html/heroimage.JPG" alt=Profile Picture id = photo width=70px height=70x>
+                <h3>Mentor Name:</h3>
+                <p>Current Career:</p> 
+                <a href="../student/mentor-profile.php">View Full Profile</a>
             </div> 
             
         </div>
-        <p>No results found.</p>
     </section>
-
+    </main>
 
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>

@@ -17,11 +17,11 @@
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a class="is-current" href="student-homepage.html" aria-current="page">Dashboard</a>
-                <a href="mentors-browse.html">Find mentors</a>
+                <a href="browsing-system.php">Find mentors</a>
                 <a href="student-booking.php">Book a session</a>
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
-                <a href="profile.html">Profile</a>
+                <a href="profile.php">Profile</a>
             </nav>
         </header>
 

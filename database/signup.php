@@ -135,9 +135,9 @@ try {
     }
 
     if ($role === 'student') {
-        header('Location: ../student/student-homepage.html');
+        header('Location: ../student/student-homepage.php');
     } else {
-        header('Location: ../mentor/mentor-homepage.html');
+        header('Location: ../mentor/mentor-homepage.php');
     }
     exit;
 } catch (mysqli_sql_exception $e) {
