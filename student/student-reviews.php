@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
-require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/server.php'; //Grab files in order to access the variable and session variables
 
 if (
     empty($_SESSION['user'])
@@ -11,7 +11,7 @@ if (
 }
 
 else if ($_SESSION['user']['role'] === 'mentor') {
-    header('Location: ../mentor/mentor-homepage.html');
+    header('Location: ../mentor/mentor-homepage.php');
     exit;
 }
 else if ($_SESSION['user']['role'] === 'admin') {
@@ -34,10 +34,10 @@ $database = new DBConn();
 $conn = $database->get_connection();
 $mentor = null;
 
-if (!$sessionId || $sessionId < 1) {
+if (!$sessionId || $sessionId < 1) { //If statement is used to ensure a valid session id is in use
     $error = 'Choose an accepted session before leaving a review.';
 } else {
-    $getMentor = $conn->prepare( //
+    $getMentor = $conn->prepare( 
         'SELECT m.mentor_id, m.first_name, m.last_name
            FROM session_requests r
            JOIN mentorstb m ON m.mentor_id = r.mentor_id
