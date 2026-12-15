@@ -14,7 +14,7 @@
         public function populate(int $field_id){
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
-            $sql = "SELECT * FROM mentorshipmatch.field where idfields = ?;";
+            $sql = "SELECT * FROM mentorshipmatch.feilds where idfields = ?;"; //they needed an S at the end - (Josh 12/14)
             $statement = $conn -> prepare($sql);
             if($statement === false){
                 die("Error preparing statement: " . $conn->error);
@@ -34,7 +34,7 @@
 
         public static function selectField(): array{
             $table_array = [];
-            $sqlSelect = "SELECT * FROM mentorshipmatch.field;";
+            $sqlSelect = "SELECT * FROM mentorshipmatch.feilds;";//they needed an S at the end - (Josh 12/14)
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
             $result = SQL::sqlExec($sqlSelect, true);

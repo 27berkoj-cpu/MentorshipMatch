@@ -9,11 +9,13 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = new DBConn();
 $db = $database->get_connection();
 
+// Gives the other functions access to the database.
 function db(): mysqli {
     global $db;
     return $db;
 }
 
+// Sends a request to the database and gets the result back.
 function run(string $sql, array $params = []): mysqli_stmt {
     $st = db()->prepare($sql);
     if ($params) {
@@ -27,14 +29,17 @@ function run(string $sql, array $params = []): mysqli_stmt {
     return $st;
 }
 
+// Looks up several records in the database.
 function rows(string $sql, array $params = []): array {
     return run($sql, $params)->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
+// Looks up a single record in the database, or gives nothing if it isn't there.
 function row(string $sql, array $params = []): ?array {
     return run($sql, $params)->get_result()->fetch_assoc() ?: null;
 }
 
+// Sends a reply back to the app and stops.
 function respond(int $code, array $body): never {
     http_response_code($code);
     header('Content-Type: application/json');
@@ -42,10 +47,12 @@ function respond(int $code, array $body): never {
     exit;
 }
 
+// Sends back an error message explaining what went wrong.
 function fail(int $code, string $msg): never {
     respond($code, ['error' => $msg]);
 }
 
+// Works out who is currently logged in.
 function currentUser(): array {
     $role = $_SESSION['role'] ?? null;
     $id   = in_array($role, ['student', 'mentor'], true) ? ($_SESSION[$role . '_id'] ?? null) : null;
@@ -62,11 +69,13 @@ function currentUser(): array {
     return $user;
 }
 
+// Reads the information the app sent along with its request.
 function jsonBody(): array {
     $data = json_decode(file_get_contents('php://input') ?: '', true);
     return is_array($data) ? $data : [];
 }
 
+// Shows a student mentors they could ask for help, skipping ones they've already contacted.
 function listMatches(array $me): void {
     if ($me['role'] !== 'student') fail(403, 'Only students can browse matches');
     $matches = rows(
@@ -84,6 +93,7 @@ function listMatches(array $me): void {
     respond(200, ['matches' => $matches]);
 }
 
+// Lets a student send a request for mentorship to a mentor.
 function sendRequest(array $me): void {
     if ($me['role'] !== 'student') fail(403, 'Only students can send requests');
     $in       = jsonBody();
@@ -106,6 +116,7 @@ function sendRequest(array $me): void {
     respond(201, ['id' => db()->insert_id, 'status' => 'pending']);
 }
 
+// Shows the logged-in person their requests, newest first, optionally filtered by status.// Shows the logged-in person their requests, newest first, optionally filtered by status.
 function listRequests(array $me): void {
     $status = $_GET['status'] ?? null;
     if ($status !== null && !in_array($status, ['pending','accepted','declined','cancelled'], true))
@@ -136,6 +147,7 @@ function listRequests(array $me): void {
     respond(200, ['requests' => rows($sql, $params)]);
 }
 
+// Moves a waiting request to a new status (accepted, declined or cancelled) if the person is allowed to.
 function transition(array $me, int $id, string $actor, string $newStatus): void {
     $db = db();
     $db->begin_transaction();
@@ -161,7 +173,7 @@ function transition(array $me, int $id, string $actor, string $newStatus): void 
     respond(200, ['id' => $id, 'status' => $newStatus]);
 }
 
-try {
+try {// Looks at what the app is asking for and sends it to the right function.
     $method = $_SERVER['REQUEST_METHOD'];
     $path   = '/' . trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
     $path   = preg_replace('#^.*/' . preg_quote(basename(__FILE__), '#') . '#i', '', $path) ?: '/';

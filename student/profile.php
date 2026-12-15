@@ -17,12 +17,12 @@
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
             </a>
             <nav class="site-nav" aria-label="Student navigation">
-                <a href="student-homepage.html">Dashboard</a>
-                <a href="mentors-browse.html">Find mentors</a>
+                <a href="student-homepage.php">Dashboard</a>
+                <a href="browsing-system.php">Find mentors</a>
                 <a href="student-booking.php">Book a session</a>
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
-                <a class="is-current" href="profile.html" aria-current="page">Profile</a>
+                <a class="is-current" href="profile.php" aria-current="page">Profile</a>
             </nav>
         </header>
 

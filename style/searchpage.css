@@ -16,11 +16,18 @@
     border: 1.5px solid #000000;
     padding: 10px;
     border-radius: 5px;
-    background-color: #73ac81;
+    background-color: #236b58;
     box-sizing: border-box;
 }
 body {
-    background-color: #308b4e;
+    background-color: #ffffff;
     margin: 0;
     padding: 0;
+}
+
+#photo{
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
 }
