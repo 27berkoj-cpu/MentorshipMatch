@@ -2,6 +2,8 @@
 require_once __DIR__ . "/session.php";
 require_once __DIR__ . "/server.php";
 
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
 function redirectToSignup(string $error = "invalid_request", string $role = ""): void
 {
     $params = [
@@ -11,8 +13,6 @@ function redirectToSignup(string $error = "invalid_request", string $role = ""):
     if (in_array($role, ["student", "mentor", "admin"], true)) {
         $params["role"] = $role;
     }
-
-
     header("Location: ../mainpages/login.html?" . http_build_query($params));
     exit;
 }
@@ -76,8 +76,11 @@ try {
     if ($role === "mentor") {
         $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, current_career, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
         $stmt->bind_param("sssss", $firstName, $lastName, $email, $hash, $currentCareer);
-    } elseif ($role === "student" || $role === "admin") {
+    } elseif ($role === "student") {
         $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password, created_at) VALUES (?, ?, ?, ?, NOW())");
+        $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
+    } elseif ($role === "admin") {
+        $stmt = $conn->prepare("INSERT INTO `$table` (first_name, last_name, email, password) VALUES (?, ?, ?, ?)");
         $stmt->bind_param("ssss", $firstName, $lastName, $email, $hash);
     } else {
         redirectToSignup("invalid_request");
@@ -94,50 +97,18 @@ try {
         'last_name' => $lastName,
         'role' => $role,
     ];
+    if ($role === 'mentor') {
+        $_SESSION['user']['current_career'] = $currentCareer;
+    }
     unset($_SESSION['student_id'], $_SESSION['mentor_id'], $_SESSION['admin_id']);
     $_SESSION[$role . '_id'] = $userId;
     $_SESSION['role'] = $role;
     $_SESSION['created'] = true;
 
-    if (!function_exists('proc_open')) {
-        error_log('Unable to send account creation email: PHP proc_open is unavailable.');
-    } else {
-        $emailScript = __DIR__ . '/../web app features/accountcreation.py';
-        $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
-        $process = proc_open([
-            $python,
-            $emailScript,
-            $email,
-            trim($firstName . ' ' . $lastName),
-            $role,
-            '',
-            '',
-            '',
-        ], [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
-        ], $pipes);
-
-        if (is_resource($process)) {
-            fclose($pipes[0]);
-            $emailOutput = stream_get_contents($pipes[1]);
-            $emailError = stream_get_contents($pipes[2]);
-            fclose($pipes[1]);
-            fclose($pipes[2]);
-
-            if (proc_close($process) !== 0) {
-                error_log('Unable to send account creation email: ' . trim($emailError . ' ' . $emailOutput));
-            }
-        } else {
-            error_log('Unable to start the Python process for the account creation email.');
-        }
-    }
-
-    if ($role === 'student') {
-        header('Location: ../student/student-homepage.html');
-    } else {
-        header('Location: ../mentor/mentor-homepage.html');
+    if ($role === 'student' || $role === 'mentor') {
+        header('Location: ../mainpages/profile-creations.php');
+    } elseif ($role === 'admin') {
+        header('Location: ../admin/dashboard.html');
     }
     exit;
 } catch (mysqli_sql_exception $e) {

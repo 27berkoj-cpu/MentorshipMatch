@@ -1,32 +1,45 @@
 <?php
+    require_once __DIR__. '/../database/session.php';
     require_once __DIR__. '/../database/server.php';
     require_once __DIR__. '/../database/field.php';
     require_once __DIR__. '/../database/sql.php';
     require_once __DIR__ . '/../database/optimized.php';
-    session_start();
-    $user_id = $_SESSION['user_id'];
-    if(!isset($user_id) || !$_SESSION['created']){
-        header('Location: ../mainpages/index.html');
-        exit;
+    require_once __DIR__ . '/../database/account-email.php';
+
+    $role = $_SESSION['role'] ?? '';
+    $user_id = (int) ($_SESSION['user']['id'] ?? 0);
+
+    if (
+    empty($_SESSION['created']) ||
+    $user_id <= 0 ||
+    !in_array($role, ['student', 'mentor'], true) // I added the user_id greater than 0  to ensure that the user ID is valid. To prevent sql injections
+    ) {
+    header('Location: ../mainpages/index.html');
+    exit;
     }
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $db_conn = new DBConn();
     $conn = $db_conn -> get_connection();
     $field_array = Field::selectField();
     $tables = ['student' => 'mentorshipmatch.studentstb', 'mentor' => 'mentorshipmatch.mentorstb'];
-    $tables_field = ['student' => 'mentorshipmatch.student_field', 'mentor' => 'mentorshipmatch.mentor_field'];
+    $tables_field = ['student' => 'mentorshipmatch.student_fields', 'mentor' => 'mentorshipmatch.mentor_field'];
     $column = ['student' => 'student_id', 'mentor' => 'mentor_id'];
+    $junction_columns = [
+        'student' => ['sf_student', 'sf_field'],
+        'mentor' => ['mf_mentor', 'mf_field'],
+    ];
 
 
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         $about = trim($_POST['about-me'] ?? '');
         $interests = array_map('intval', $_POST['ids'] ?? []);
-        $tables = $tables[$_SESSION['role']];
-        $tables_field = $tables_field[$_SESSION['role']];
-        $column = $column[$_SESSION['role']];
+        $tables = $tables[$role];
+        $tables_field = $tables_field[$role];
+        $column = $column[$role];
+        [$junctionUserColumn, $junctionFieldColumn] = $junction_columns[$role];
 
-        // Keep the current picture if the user does not upload a replacement.
-        $statement = $conn->prepare(
+        
+        $statement = $conn->prepare( // Check if the user already has a profile picture in the database.
             "SELECT picture_path FROM {$tables}
              WHERE {$column} = ?"
         );
@@ -47,7 +60,7 @@
                 $images = optimizeProfileImage(
                     $_FILES['picture'],
                     $user_id,
-                    $_SESSION['role']
+                    $role
                 );
                 $picture_path = $images['optimized'];
             } catch (Throwable $e) {
@@ -68,7 +81,9 @@
                 $statement -> execute();
                 $statement -> close();
 
-                $statement = $conn -> prepare("INSERT INTO {$tables_field}({$column}, idfields) VALUES(?, ?)");
+                $statement = $conn -> prepare(
+                    "INSERT INTO {$tables_field}({$junctionUserColumn}, {$junctionFieldColumn}) VALUES(?, ?)"
+                );
                 foreach($interests as $field_id){
                     $statement -> bind_param("ii", $user_id, $field_id);
                     $statement -> execute();
@@ -85,7 +100,45 @@
         }
 
         if ($upload_error === null) {
-            header("Location: ../{$_SESSION['role']}-homepage.html");
+           
+            $query = $conn->prepare(
+                "SELECT f.field
+                 FROM mentorshipmatch.feilds f
+                 JOIN {$tables_field} j ON j.{$junctionFieldColumn} = f.idfields
+                 WHERE j.{$junctionUserColumn} = ?
+                 ORDER BY f.field"
+            );
+            // Get the selected fields for the user to include in the account creation email.
+            $query->bind_param('i', $user_id);
+            $query->execute();
+            $fieldNames = [];
+            $fieldResult = $query->get_result();
+            // Collect each field name so it can be placed in the account email.
+            while ($field = $fieldResult->fetch_assoc()) { //can't do foreach because the array does not exist yet, so we have to loop through the result set and build the array of field names.
+                $fieldNames[] = $field['field'];
+            }
+            $fieldResult->free();
+            $query->close();
+
+            // .
+            $selectedFields = implode(', ', $fieldNames); //Connect all the field names into a single string to be used in the email.
+            $userName = trim( // Get the user's full name for the email.
+                ($_SESSION['user']['first_name'] ?? '') . ' ' .
+                ($_SESSION['user']['last_name'] ?? '')
+            );
+            sendAccountCreationEmail( 
+                $_SESSION['user']['email'] ?? '',
+                $userName ?: 'Member',
+                $role,
+                $role === 'student' ? $selectedFields : '',
+                $role === 'mentor' ? ($_SESSION['user']['current_career'] ?? '') : '',
+                $role === 'mentor' ? $selectedFields : ''
+            );
+
+            $homepage = $role === 'student'
+                ? '../student/student-homepage.php'
+                : '../mentor/mentor-homepage.html';
+            header("Location: {$homepage}");
             exit;
         }
     }
@@ -96,13 +149,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <link rel = "stylesheet" href = "../style/profile-creation.css">
+    <script src = "../javascript/profile-creation.js" defer></script>
+    <link rel = "stylesheet" href = "../styles/profile-creation.css">
 </head>
 <body>
     <form method = 'POST' enctype = "multipart/form-data">
         <section class = "container" id = "picture">
             <?php
-            if($_SESSION['role'] == "student"){
+            if($role == "student"){
                 ?><h2>Student Profile Creation</h2><?php
             }else{
                ?><h2>Mentor Profile Creation</h2><?php
@@ -119,10 +173,10 @@
         </section>
         <section class = "container" id = "interests">
             <?php
-            if($_SESSION['role'] == "student"){
-                ?><h2>Carrer Goals</h2><?php
+            if($role == "student"){
+                ?><h2>What Careers Interest You?</h2><?php
             }else{
-               ?><h2>Fields</h2><?php
+               ?><h2>What Fields Do You Work In?</h2><?php
             }?>
             <?php
                 foreach($field_array as $field){

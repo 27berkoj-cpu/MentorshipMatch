@@ -3,7 +3,8 @@ require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 
 if (
-    empty($_SESSION['user']) || empty($_SESSION['user']['id'])
+    empty($_SESSION['user'])
+    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
 ) {
     header('Location: ../mainpages/login.html');
     exit;
@@ -28,7 +29,7 @@ $sessionId = filter_var(
 );
 $error = '';
 $success = '';
-
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = new DBConn();
 $conn = $database->get_connection();
 $mentor = null;

@@ -18,17 +18,17 @@ subject = "Hello from MentorshipMatch: Account Creation Confirmation"
 
 
 def automated_email(
-    recipientEmail,
+    recipientEmail, # Get recipient, name, role, career goals, current career, and fields.
     userName,
     role,
-    acaGoal,
+    careerGoals,
     currentCareer,
     careerField,
 ):
     profile_details = []
     if role == "student":
-        if acaGoal.strip():
-            profile_details.append(f"Academic goal: {acaGoal}")
+        if careerGoals.strip():
+            profile_details.append(f"Career goals: {careerGoals}")
     elif role == "mentor":
         if currentCareer.strip():
             profile_details.append(f"Current career: {currentCareer}")
@@ -102,7 +102,7 @@ def automated_email(
 if __name__ == '__main__':
     if len(sys.argv) != 7:
         print(
-            'Expected recipient, username, role, academic goal, current career, and field.',
+            'Expected recipient, username, role, career goals, current career, and fields.',
             file=sys.stderr,
         )
         sys.exit(2)

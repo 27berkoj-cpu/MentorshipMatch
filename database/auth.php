@@ -94,5 +94,5 @@ if ($isStudent) {
     }
 startSession($accountId, $role, $sessionData);
 
-header('Location: ' . ($isStudent ? '../student/student-homepage.html' : '../mentor/mentor-homepage.html'));
+header('Location: ' . ($isStudent ? '../student/student-homepage.php' : '../mentor/mentor-homepage.php'));
 exit;
