@@ -96,8 +96,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <script src = "profile-creation.js" defer></script>
-    <link rel = "stylesheet" href = "profile-creation.css">
+    <link rel = "stylesheet" href = "../style/profile-creation.css">
 </head>
 <body>
     <form method = 'POST' enctype = "multipart/form-data">
@@ -108,7 +107,7 @@
             }else{
                ?><h2>Mentor Profile Creation</h2><?php
             }?>
-            <img src = "user.png" id = "photo">
+            <img src = "../Images/user.png" id = "photo">
             <input type = "file" id = "file" name = "picture" accept = "image/*">
             <?php if (!empty($upload_error)): ?>
                 <p role="alert"><?= htmlspecialchars($upload_error) ?></p>
@@ -140,5 +139,6 @@
             <input type = "submit" value = "submit">
         </section>
     </form>
+    <script src = "../javascript/profile-creation.js"></script>
 </body>
 </html>
