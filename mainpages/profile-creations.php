@@ -161,7 +161,7 @@
             }else{
                ?><h2>Mentor Profile Creation</h2><?php
             }?>
-            <img src = "user.png" id = "photo">
+            <img src = "../Images/user.png" id = "photo">
             <input type = "file" id = "file" name = "picture" accept = "image/*">
             <?php if (!empty($upload_error)): ?>
                 <p role="alert"><?= htmlspecialchars($upload_error) ?></p>
@@ -193,5 +193,6 @@
             <input type = "submit" value = "submit">
         </section>
     </form>
+    <script src = "../javascript/profile-creation.js"></script>
 </body>
 </html>

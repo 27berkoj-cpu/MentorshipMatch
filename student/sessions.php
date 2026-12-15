@@ -10,7 +10,7 @@ if (
     header('Location: ../mainpages/login.html');
     exit;
 }
-
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = new DBConn();
 $db = $database->get_connection();
 
