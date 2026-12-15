@@ -28,7 +28,7 @@ $sessionId = filter_var(
 );
 $error = '';
 $success = '';
-
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = new DBConn();
 $conn = $database->get_connection();
 $mentor = null;
