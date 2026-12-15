@@ -46,11 +46,17 @@
             $statement -> bind_param($types, ...$params);
             $statement -> execute();
             $result = $statement -> get_result();
-
+            $_SESSION['search-result'] = $result;
             $statement -> close();
             $conn -> close();
+            exit;
         }catch(Exception $e){
             exit;
+        }
+    }
+    class Search{
+        public static function resetResults(){
+            $_SESSION['search-result'] = [];
         }
     }
 ?>
