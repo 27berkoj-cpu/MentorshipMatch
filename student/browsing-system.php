@@ -2,6 +2,7 @@
 
 require_once __DIR__. '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //grab the files need to access database and the session
+require_once __DIR__ . '/../web app features/searchbar.php'; // grab the file that contains the search bar function
 
 if (
     empty($_SESSION['user'])
