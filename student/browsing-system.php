@@ -3,7 +3,11 @@
 require_once __DIR__. '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //grab the files need to access database and the session
 
-if(empty($_SESSION['user']) || ($_SESSION['user']['role']) !== 'student'){ //redirect user to signup if they are not signed in as a student
+if (
+    empty($_SESSION['user'])
+    || ($_SESSION['user']['role'] ?? '') !== 'student'
+    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
+) { //redirect user to signup if they are not signed in as a student
     header('Location: ../mainpages/login.html');
     exit;
 }
@@ -12,16 +16,28 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); //set up database con
 $database = new DBConn();
 $db = $database->get_connection();
 
-$errors = [];
-$mentors = [];
-$mentorLoadError = '';
+$errors = []; //Make an empty array to hold errors
+$mentors = []; //Make an empty array to hold the mentors
+$mentorLoadError = ''; //Make an empty string to hold  errors
 
-try{ //continue from this 12/14
-    $query $db-> prepare(SELECT CONTACT_WS(\'\',m.first_name,m.last_name) AS mentor, m.curret_career as current career
-    FROM mentorstb '));
-    if (!$query){
-        throw new RuntimeException('Unable to prepare session query: ' . $db->error);
+try {
+    $query = $db->prepare(
+        'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
+         FROM mentorstb
+         ORDER BY first_name, last_name'
+    ); //Query the database to get all mentors and their name current career, picture path (since thats all we need), ordered by first and last name
+    $query->execute();
+    $result = $query->get_result();
+
+    while ($mentor = $result->fetch_assoc()) {
+        $mentors[] = $mentor;
     }
+
+    $result->free();
+    $query->close();
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
 }
 
 
@@ -62,14 +78,24 @@ try{ //continue from this 12/14
     </div>
     <section>
         <div class="results"> <!-- Give class results flexbox so results display in in a grid horizontally. -->
-            <!-- Display results here -->
-            <!-- Example result -->
-            <div class="entry">            
-                <img src="../Images/index.html/heroimage.JPG" alt=Profile Picture id = photo width=70px height=70x>
-                <h3>Mentor Name:</h3>
-                <p>Current Career:</p> 
-                <a href="../student/mentor-profile.php">View Full Profile</a>
-            </div> 
+            <?php if ($mentorLoadError !== ''): ?>
+                <p role="alert"><?= htmlspecialchars($mentorLoadError, ENT_QUOTES, 'UTF-8') ?></p> <!-- Display error message if there was an error loading mentors -->
+            <?php elseif (empty($mentors)): ?>
+                <p>There are no mentors</p> <!-- Display message if there are no mentors -->
+            <?php else: ?>
+                <?php foreach ($mentors as $mentor): ?> <!-- Loop through each mentor and display their name and current career -->
+                    <?php
+                    $mentorName = trim($mentor['first_name'] . ' ' . $mentor['last_name']);
+                    $currentCareer = trim($mentor['current_career'] ?? '');
+                    ?>
+                    <div class="entry">
+                        <img src="<?= htmlspecialchars($mentor['picture_path'] ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="Profile picture" id="photo">
+                        <h3><?= htmlspecialchars($mentorName, ENT_QUOTES, 'UTF-8') ?></h3>
+                        <p>Current Career: <?= htmlspecialchars($currentCareer ?: 'Not provided', ENT_QUOTES, 'UTF-8') ?></p>
+                        <a href="../student/mentor-profile.php">View Full Profile</a>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
             
         </div>
     </section>

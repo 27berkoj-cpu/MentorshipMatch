@@ -76,7 +76,7 @@ function currentUser(): array {
     }
 
     $id = $_SESSION[$role . '_id'] ?? $_SESSION['user']['id'] ?? null;
-    if (!$id) {
+    if ((int) $id <= 0) {
         fail(401, 'Authentication required');
     }
 
