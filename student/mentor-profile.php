@@ -4,14 +4,14 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Mentor Profile</title>
-                <link rel="stylesheet" href="../style/style.css">
                 <link rel="stylesheet" href="../style/dashboard.css">
                 <link rel="stylesheet" href="../style/navbar.css">
-                <link rel="stylesheet" href="../style/forms.css">    
+                <link rel="stylesheet" href="../style/forms.css">  
+                <link rel="stylesheet" href="../style/ment-profile.css">    
                 <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
         </head>
     <body>
-        <header class="site-header">
+                <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
             </a>
@@ -24,7 +24,46 @@
                 <a href="profile.php">Profile</a>
             </nav>
         </header>
+        <section class="profile-page">
 
+        <div class="profile-container">
+            <img class="profile-picture" src="../Images/Users/mentor-profile-picture.png" alt="Mentor profile picture"> 
+            <div class="namedetails">
+                <h1> John Doe </h1>
+                <p> john.doe@example.com </p>
+            </div>
+            
+        </div>
+        <div class="profiledetails">
+                <h3>About Me</h3>
+                <p class="about-me">Haec pars de me, quae omnino inutilis est — quamquam eam fere nemo umquam legit — plerumque aliis pudorem aut offensionem movet.</p>
+                <h3>CC</h3>
+                <p>I don't remember what CC is but I know you're gonna have to do some php here. Probably some simple inserts.</p>
+        </div>
+        <!-- If blah blah blah then insert: -->
+        <br>
+        <div class="reviews">  
+            <h2>Reviews</h2>
+            <div class="review">
+                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
+                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
+            </div>
+
+            <div class="review">
+                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
+                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
+            </div>
+            <div class="review">
+                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
+                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
+            </div>
+            <div class="review">
+                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
+                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
+            </div>
+        </div>
+        <br>
+        </section>
 
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
