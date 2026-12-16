@@ -9,7 +9,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $db = (new DBConn())->get_connection();
 
 const MAX_LEN = 255;
-const REQUESTS_TABLE = '`mentorshipmatch`.`mentor_requests`';
+const REQUESTS_TABLE = '`4237754_mentorshipmatch`.`mentor_requests`';
 
 // Runs a prepared query.
 function run(string $sql, array $params = []): mysqli_stmt {
@@ -51,7 +51,7 @@ function schema(string $role): array {
     if ($role === 'student') {
         $fields = ['first_name', 'last_name', 'aca_goal'];
         return [
-            'table'    => '`mentorshipmatch`.`studentstb`',
+            'table'    => '`4237754_mentorshipmatch`.`studentstb`',
             'pk'       => 'student_id',
             'editable' => $fields,
             'required' => $fields,
@@ -60,7 +60,7 @@ function schema(string $role): array {
     }
     $fields = ['first_name', 'last_name', 'field', 'current_career'];
     return [
-        'table'    => '`mentorshipmatch`.`mentorstb`',
+        'table'    => '`4237754_mentorshipmatch`.`mentorstb`',
         'pk'       => 'mentor_id',
         'editable' => $fields,
         'required' => $fields,

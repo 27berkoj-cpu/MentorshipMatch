@@ -5,7 +5,7 @@
         private string $sqlDelete, $sqlSelect, $statement = "";
 
         public static function delete(string $table, string $variable, string $value){
-            $sqlDelete = "DELETE FROM mentorshipmatch.".$table ." WHERE ". $variable ." = " . $value .";";
+            $sqlDelete = "DELETE FROM `4237754_mentorshipmatch`.".$table ." WHERE ". $variable ." = " . $value .";";
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
             SQL::sqlExec($sqlDelete, false);
@@ -14,7 +14,7 @@
         }
 
         public static function selectFrom(string $row, string $table): mysqli_result{
-            $sqlSelect = "SELECT ". $row ." FROM mentorship.match.". $table. ";";
+            $sqlSelect = "SELECT ". $row ." FROM `4237754_mentorshipmatch`.". $table. ";";
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
             $sqlSelect = "";
