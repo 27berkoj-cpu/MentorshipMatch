@@ -1,65 +1,46 @@
 <?php
-    session_start();
-    require_once __DIR__ . '/../database/session.php';
-    require_once __DIR__. '/../database/server.php';
-    require_once __DIR__. '/../database/fields.php';
-
-    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    $dbConn = new DBConn();
-    $conn = $dbConn -> get_connection();
-    
-
-    if($_SERVER['REQUEST_METHOD'] === 'GET'){
-        $search = trim($_GET['search'] ?? '');
-        $role = trim($_GET['role'] ?? '');
-        $tables = ['student' => '`4237754_mentorshipmatch`.studentstb', 'mentor' => '`4237754_mentorshipmatch`.mentorstb'];
-        $advanced = $_GET['advanced'] ?? [];
-        $date = trim($_GET['date'] ?? '');
-        $email = trim($_GET['email'] ?? '');
-        $operator = trim($_GET['operator'] ?? '');
-        $allowed_operator = ['=', '<=', '>='];
-
-        if(!is_array($advanced)){
-            $advanced =[];
-        }
-
-        $conn -> begin_transaction();
-        try{
-            $search_term = "%{$search}%";
-            $emailS = "%{$email}%";
-            $table = $tables[$role];
-            $sql = "SELECT CONCAT_WS(' ', first_name, last_name) AS name FROM {$table} 
-            WHERE CONCAT_WS(' ', first_name, last_name) LIKE ?";
-            $types = 's';
-            $params = [$search_term];
-
-            if(in_array('email', $advanced, true) && $email !== ''){
-                $sql .= " AND email LIKE ?";
-                $types .= 's';
-                $params[] = $emailS;
-            }
-
-            if(in_array('date', $advanced, true) && $date !== '' && in_array($operator, $allowed_operator, true)){
-                $sql .= " AND created_at {$operator} ?";
-                $types .= 's';
-                $params[] = $date;
-            }
-
-            $statement = $conn -> prepare($sql);
-            $statement -> bind_param($types, ...$params);
-            $statement -> execute();
-            $result = $statement -> get_result();
-            $_SESSION['search-result'] = $result;
-            $statement -> close();
-            $conn -> close();
-            exit;
-        }catch(Exception $e){
-            exit;
-        }
+function findMentorsForBrowsing(mysqli $db, string $searchQuery): array
+{
+    $sql = 'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
+            FROM mentorstb';
+    if ($searchQuery !== '') {
+        $sql .= ' WHERE CONCAT_WS(\' \', first_name, last_name) LIKE ?
+                  OR current_career LIKE ?';
     }
-    class Search{
-        public static function resetResults(){
-            $_SESSION['search-result'] = [];
-        }
+    $sql .= ' ORDER BY first_name, last_name';
+
+    $query = $db->prepare($sql);
+    if ($searchQuery !== '') {
+        $searchTerm = '%' . $searchQuery . '%';
+        $query->bind_param('ss', $searchTerm, $searchTerm);
     }
-?>
+    $query->execute();
+    $result = $query->get_result();
+    $mentors = $result->fetch_all(MYSQLI_ASSOC);
+
+    $result->free();
+    $query->close();
+
+    return $mentors;
+}
+
+function renderMentorSearchBar(string $searchQuery): void
+{
+    ?>
+    <form class="searchbar" method="get" action="browsing-system.php">
+        <input
+            class="search"
+            id="mentor-search"
+            name="search"
+            type="search"
+            aria-label="Search mentors by name or career"
+            placeholder="Search mentors by name or career..."
+            value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>"
+        >
+        <button class="search button" type="submit">Search</button>
+        <?php if ($searchQuery !== ''): ?>
+            <a href="browsing-system.php">Clear</a>
+        <?php endif; ?>
+    </form>
+    <?php
+}

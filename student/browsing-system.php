@@ -20,22 +20,11 @@ $db = $database->get_connection();
 $errors = []; //Make an empty array to hold errors
 $mentors = []; //Make an empty array to hold the mentors
 $mentorLoadError = ''; //Make an empty string to hold  errors
+$searchQuery = $_GET['search'] ?? '';
+$searchQuery = is_string($searchQuery) ? trim($searchQuery) : '';
 
 try {
-    $query = $db->prepare(
-        'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
-         FROM mentorstb
-         ORDER BY first_name, last_name'
-    ); //Query the database to get all mentors and their name current career, picture path (since thats all we need), ordered by first and last name
-    $query->execute();
-    $result = $query->get_result();
-
-    while ($mentor = $result->fetch_assoc()) {
-        $mentors[] = $mentor;
-    }
-
-    $result->free();
-    $query->close();
+    $mentors = findMentorsForBrowsing($db, $searchQuery);
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
     $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
@@ -73,16 +62,13 @@ try {
         </header>
 
     <main class="browsing-box">
-    <div class="searchbar">
-        <input class="search" type="text" placeholder="Search...">
-        <button class="search button" type="submit">Search</button>
-    </div>
+    <?php renderMentorSearchBar($searchQuery); ?>
     <section>
         <div class="results"> <!-- Give class results flexbox so results display in in a grid horizontally. -->
             <?php if ($mentorLoadError !== ''): ?>
                 <p role="alert"><?= htmlspecialchars($mentorLoadError, ENT_QUOTES, 'UTF-8') ?></p> <!-- Display error message if there was an error loading mentors -->
             <?php elseif (empty($mentors)): ?>
-                <p>There are no mentors</p> <!-- Display message if there are no mentors -->
+                <p><?= $searchQuery !== '' ? 'No mentors match your search.' : 'There are no mentors.' ?></p>
             <?php else: ?>
                 <?php foreach ($mentors as $mentor): ?> <!-- Loop through each mentor and display their name and current career -->
                     <?php
