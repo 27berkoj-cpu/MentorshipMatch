@@ -48,5 +48,32 @@
             $sqlSelect = "";
             return $table_array;
         }
+    public function getAllFieldsById(int $id, string $role) :array { //This function takes in a user id and role (mentor or student) and returns an array of all their fields. If the role is not mentor or student, it returns an empty array.
+        $db_conn = new DBConn();
+        $conn = $db_conn -> get_connection();
+        $fields = [];
+        if($role === 'mentor'){
+            $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.mentor_fields where mentor_id = ?;";
+        }else if($role === 'student'){
+            $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.student_fields where student_id = ?;";
+        }else{
+            return [];
+        }
+        $statement = $conn -> prepare($sql);
+        if($statement === false){
+            die("Error preparing statement: " . $conn->error);
+        }
+        $statement -> bind_param("i", $id);
+        $statement -> execute();
+        $result = $statement -> get_result();
+        while($row = $result -> fetch_assoc()){
+            array_push($fields, $row['field_id']);
+        }
+        $statement -> close();
+        $result -> free_result();
+        $conn -> close();
+        return $fields;
+
+    }
     }
 ?>  

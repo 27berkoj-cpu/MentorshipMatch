@@ -20,8 +20,8 @@ $db = $database->get_connection();
 $errors = []; //Make an empty array to hold errors
 $mentors = []; //Make an empty array to hold the mentors
 $mentorLoadError = ''; //Make an empty string to hold  errors
-$searchQuery = $_GET['search'] ?? '';
-$searchQuery = is_string($searchQuery) ? trim($searchQuery) : '';
+$searchQuery = $_GET['search'] ?? ''; //Get the search query from the URL parameter 'search', if there is no search query set it to empty.
+$searchQuery = is_string($searchQuery) ? trim($searchQuery) : ''; //Validate that the search query is a string and have no whitespace at the beginning or end of the string. If it is not a string, set it to an empty string.
 
 try {
     $mentors = findMentorsForBrowsing($db, $searchQuery);
@@ -62,7 +62,7 @@ try {
         </header>
 
     <main class="browsing-box">
-    <?php renderMentorSearchBar($searchQuery); ?>
+    <?php SearchbarMentorBrowsing($searchQuery); ?>
     <section>
         <div class="results"> <!-- Give class results flexbox so results display in in a grid horizontally. -->
             <?php if ($mentorLoadError !== ''): ?>

@@ -5,14 +5,14 @@ function findMentorsForBrowsing(mysqli $db, string $searchQuery): array
             FROM mentorstb';
     if ($searchQuery !== '') {
         $sql .= ' WHERE CONCAT_WS(\' \', first_name, last_name) LIKE ?
-                  OR current_career LIKE ?';
+                  OR current_career LIKE ? OR email LIKE ?';
     }
     $sql .= ' ORDER BY first_name, last_name';
 
     $query = $db->prepare($sql);
     if ($searchQuery !== '') {
         $searchTerm = '%' . $searchQuery . '%';
-        $query->bind_param('ss', $searchTerm, $searchTerm);
+        $query->bind_param('ss', $searchTerm, $searchTerm, $searchTerm);
     }
     $query->execute();
     $result = $query->get_result();
@@ -24,7 +24,7 @@ function findMentorsForBrowsing(mysqli $db, string $searchQuery): array
     return $mentors;
 }
 
-function renderMentorSearchBar(string $searchQuery): void
+function SearchbarMentorBrowsing(string $searchQuery): void
 {
     ?>
     <form class="searchbar" method="get" action="browsing-system.php">
