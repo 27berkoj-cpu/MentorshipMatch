@@ -21,8 +21,8 @@
     $db_conn = new DBConn();
     $conn = $db_conn -> get_connection();
     $field_array = Field::selectField();
-    $tables = ['student' => 'mentorshipmatch.studentstb', 'mentor' => 'mentorshipmatch.mentorstb'];
-    $tables_field = ['student' => 'mentorshipmatch.student_fields', 'mentor' => 'mentorshipmatch.mentor_field'];
+    $tables = ['student' => '`4237754_mentorshipmatch`.studentstb', 'mentor' => '`4237754_mentorshipmatch`.mentorstb'];
+    $tables_field = ['student' => '`4237754_mentorshipmatch`.student_fields', 'mentor' => '`4237754_mentorshipmatch`.mentor_field'];
     $column = ['student' => 'student_id', 'mentor' => 'mentor_id'];
     $junction_columns = [
         'student' => ['sf_student', 'sf_field'],
@@ -69,7 +69,7 @@
         }
 
         if ($picture_path === null) {
-            $picture_path = '../Images/DefaultProfilePics/DefaultAcc'. rand(1, 6);
+            $picture_path = '../Images/DefaultProfilePics/DefaultAcc' . rand(1, 6) . '.png';
         }
 
         if ($upload_error === null) {
@@ -103,7 +103,7 @@
            
             $query = $conn->prepare(
                 "SELECT f.field
-                 FROM mentorshipmatch.feilds f
+                 FROM `4237754_mentorshipmatch`.feilds f
                  JOIN {$tables_field} j ON j.{$junctionFieldColumn} = f.idfields
                  WHERE j.{$junctionUserColumn} = ?
                  ORDER BY f.field"
@@ -137,7 +137,7 @@
 
             $homepage = $role === 'student'
                 ? '../student/student-homepage.php'
-                : '../mentor/mentor-homepage.html';
+                : '../mentor/mentor-homepage.php';
             header("Location: {$homepage}");
             exit;
         }

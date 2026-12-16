@@ -9,7 +9,7 @@
     if($_SERVER['REQUEST_METHOD'] === 'GET'){
         $search = trim($_GET['search'] ?? '');
         $role = trim($_GET['role'] ?? '');
-        $tables = ['student' => 'mentorshipmatch.studentstb', 'mentor' => 'mentorshipmatch.mentorstb'];
+        $tables = ['student' => '`4237754_mentorshipmatch`.studentstb', 'mentor' => '`4237754_mentorshipmatch`.mentorstb'];
         $advanced = $_GET['advanced'] ?? [];
         $date = trim($_GET['date'] ?? '');
         $email = trim($_GET['email'] ?? '');

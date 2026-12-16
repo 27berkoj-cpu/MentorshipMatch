@@ -93,6 +93,16 @@ if ($isStudent) {
 
     }
 startSession($accountId, $role, $sessionData);
-
-header('Location: ' . ($isStudent ? '../student/student-homepage.php' : '../mentor/mentor-homepage.php'));
+if($isAdmin) {
+    header('Location: ../admin/admin-homepage.php');
+    exit;
+}
+elseif($isMentor){
+    header('Location: ../mentor/mentor-homepage.php');
+    exit;
+}
+else if($isStudent){
+    header('Location: ../student/student-homepage.php');
+    exit;
+}
 exit;
