@@ -10,6 +10,7 @@
     
 
     if($_SERVER['REQUEST_METHOD'] === 'GET'){
+        Search::resetResults();
         $search = trim($_GET['search'] ?? '');
         $role = trim($_GET['role'] ?? '');
         $tables = ['student' => '`4237754_mentorshipmatch`.studentstb', 'mentor' => '`4237754_mentorshipmatch`.mentorstb'];
