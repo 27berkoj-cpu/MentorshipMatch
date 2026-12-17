@@ -1,10 +1,11 @@
 <?php
-require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
 
 class Logout
 {
     public static function logout(): void
     {
+        session_start();
         $_SESSION = [];
 
         setcookie(session_name(), '', time() - 42000, '/');
@@ -14,4 +15,5 @@ class Logout
         exit;
     }
 }
+Logout::logout();
 ?>
