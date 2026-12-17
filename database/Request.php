@@ -1,4 +1,5 @@
 <?php
+//This file will be used as functions to make the session request workflow easier
 declare(strict_types=1);
 
 require_once __DIR__ . '/session.php';
