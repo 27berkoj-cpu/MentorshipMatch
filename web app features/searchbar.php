@@ -1,5 +1,5 @@
 <?php
-function findMentorsForBrowsing(mysqli $db, string $searchQuery): array
+function findMentorsForBrowsing(mysqli $db, string $searchQuery): array  //Returns an array of mentors based on the search query. If the search query is empty, it returns all mentors.
 {
     $sql = 'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
             FROM mentorstb';
@@ -12,7 +12,7 @@ function findMentorsForBrowsing(mysqli $db, string $searchQuery): array
     $query = $db->prepare($sql);
     if ($searchQuery !== '') {
         $searchTerm = '%' . $searchQuery . '%';
-        $query->bind_param('ss', $searchTerm, $searchTerm, $searchTerm);
+        $query->bind_param('sss', $searchTerm, $searchTerm, $searchTerm);  // Bind the search term for name, career, and email. The 3 s's indicate that all three parameters are strings.
     }
     $query->execute();
     $result = $query->get_result();
@@ -33,8 +33,8 @@ function SearchbarMentorBrowsing(string $searchQuery): void
             id="mentor-search"
             name="search"
             type="search"
-            aria-label="Search mentors by name or career"
-            placeholder="Search mentors by name or career..."
+            aria-label="Search by name, career, or email"
+            placeholder="Search mentors by name, career, or email..."
             value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>"
         >
         <button class="search button" type="submit">Search</button>

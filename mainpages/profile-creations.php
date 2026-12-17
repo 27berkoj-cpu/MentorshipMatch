@@ -150,7 +150,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <script src = "../javascript/profile-creation.js" defer></script>
-    <link rel = "stylesheet" href = "../styles/profile-creation.css">
+    <link rel = "stylesheet" href = "../style/profile-creation.css">
 </head>
 <body>
     <form method = 'POST' enctype = "multipart/form-data">
