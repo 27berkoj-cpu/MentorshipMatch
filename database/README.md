@@ -1,79 +1,100 @@
 # Database Guide
 
-MentorshipMatch must use PostgreSQL for persistent application data. HTML files, JavaScript variables, and JSON files are not a replacement for the database.
+MentorshipMatch uses MySQL/MariaDB for persistent application data. The PHP application connects through `database/server.php` using `mysqli`; HTML files, JavaScript variables, and JSON files are not database replacements.
 
-## Recommended tables
+## Active database setup
 
-- `users`: login identity, role, password hash, and account status.
-- `student_profiles`: student interests, education, goals, biography, and visibility.
-- `mentor_profiles`: profession, expertise, organization, biography, and visibility.
-- `mentor_requests`: student requests and mentor decisions.
-- `availability`: time slots offered by mentors.
-- `sessions`: booked mentorship meetings.
-- `messages`: chat messages between users.
-- `reviews`: ratings and written feedback after sessions.
-- `flagged_activity`: content reported for admin review.
-- `audit_log`: important admin actions and timestamps.
+The local connection in `database/server.php` expects:
+
+- Host: `localhost`
+- Database: `mentorshipmatch`
+- User: `root`
+- Password: configured separately for the local MySQL installation
+
+Use a development-only database account and keep real deployment credentials outside source control. The deployment settings in `server.php` show the previous hosting database layout; update them explicitly when moving environments rather than mixing local and hosted database names.
+
+## Main application tables
+
+The PHP code currently expects these core tables:
+
+- `studentstb`: student accounts and profile fields.
+- `mentorstb`: mentor accounts, profile fields, and average rating.
+- `adminstb`: administrator accounts.
+- `mentor_requests`: requests sent by students to mentors.
+- `session_requests`: mentor-student session bookings and their status.
+- `reviews`: ratings and written feedback for completed sessions.
+- `feilds`: available career or expertise fields.
+- `student_fields`: student-to-field relationships.
+- `mentor_fields`: mentor-to-field relationships.
+
+Table and column names may vary because the project is still under active development. Before adding code, confirm the live schema and keep a checked-in SQL migration or schema export in `database/`.
 
 ## Relationships
 
-- One user has one role and may have one student profile or one mentor profile.
+- A student or mentor account is a user role, but the role currently uses separate account tables.
 - A student can send many mentor requests.
 - A mentor can receive many mentor requests.
-- An accepted request can lead to many sessions.
-- A session has a student, a mentor, and optionally one review.
-- A conversation contains messages sent by users.
-- A user can report flagged activity; an admin can review it.
+- A pending request becomes accepted or declined once the mentor responds.
+- An accepted session request can lead to a booked session and an optional review.
+- Career fields connect to student and mentor profiles through junction tables.
 
-Use foreign keys for these relationships. Foreign keys stop orphaned records, such as a session pointing to a user who does not exist.
+Use primary keys and foreign keys where the MySQL engine supports them. Foreign keys prevent orphaned records, such as a session that points to an account that no longer exists.
 
 ## Database design checklist
 
 - Give every table a primary key.
-- Give every user a unique email address.
-- Store `password_hash`, never a plain password.
+- Give every account a unique email address.
+- Store password hashes, never plaintext passwords.
 - Use `NOT NULL` for required fields.
-- Use `CHECK` constraints for roles and statuses.
-- Use timestamps such as `created_at` and `updated_at`.
-- Add indexes to columns used often in search or joins.
-- Use `ON DELETE` rules deliberately; do not delete related data accidentally.
-- Avoid repeating the same user name, email, or profile data in many tables.
+- Use `CHECK` constraints or application validation for roles and statuses.
+- Store timestamps such as `created_at`, `responded_at`, and `updated_at`.
+- Add indexes to columns used in searches and joins.
+- Define `ON DELETE` behavior deliberately.
+- Do not duplicate the same profile data across unrelated tables.
+- Prevent duplicate mentor requests and repeated session submissions.
 
-## Running SQL
+## Local setup
 
-A typical local workflow is:
+A typical workflow is:
 
 ```text
-1. Create a PostgreSQL database named mentorship_match.
-2. Run schema.sql to create tables.
-3. Run seed.sql to add safe sample data.
-4. Connect the Express server with environment variables.
-5. Run SELECT queries to verify the tables and relationships.
+1. Install MySQL or MariaDB.
+2. Create a database named mentorship_match or mentorshipmatch.
+3. Import the project's SQL schema or migration.
+4. Import safe sample data only for development.
+5. Update database/server.php with local connection settings.
+6. Run a simple SELECT query to verify account, profile, and relationship tables.
 ```
 
-The exact command depends on the team computer and PostgreSQL installation. Keep real passwords out of this repository.
+Do not create or alter application tables during normal page requests. Database setup should be reproducible through a schema or migration file and should report missing tables or insufficient privileges clearly.
+
+Use the name that exists in the live database consistently. The application currently contains references to both `mentorshipmatch` and `4237754_mentorshipmatch`; do not assume they are interchangeable.
 
 ## Query safety
 
-Always use parameterized queries in Node.js:
+Always use prepared statements and bind parameters for values supplied by users:
 
-```js
-const result = await pool.query(
-  'SELECT id, name, role FROM users WHERE email = $1',
-  [email]
+```php
+$stmt = $conn->prepare(
+    'SELECT student_id, first_name, last_name FROM studentstb WHERE email = ? LIMIT 1'
 );
+$stmt->bind_param('s', $email);
+$stmt->execute();
+$result = $stmt->get_result();
 ```
 
-Never do this:
+Never construct SQL by inserting request or form values directly into the SQL text. Direct interpolation can allow SQL injection.
 
-```js
-const result = await pool.query(
-  `SELECT * FROM users WHERE email = '${email}'`
-);
-```
+## Mentor request implementation
 
-The second example allows SQL injection because user input is inserted directly into the SQL text.
+For mentor requests and sessions:
 
-## Conceptual model to explain to judges
+- Require the correct signed-in role before displaying or changing records.
+- Scope mentor decisions to the signed-in mentor's ID.
+- Validate IDs and status transitions on the server.
+- Use one status transition for pending to accepted or declined requests.
+- Prevent duplicate active requests with a unique constraint or server-side check.
+- Add CSRF protection to state-changing forms.
+- Return clear errors for invalid IDs, unauthorized actions, duplicate submissions, and database failures.
 
-The database separates identity from profile details, connects users through requests and sessions, and keeps communication and moderation data in their own tables. This reduces redundancy and makes it possible to enforce access control with foreign keys and server-side role checks.
+See `MENTOR-REQUEST-FLOW.md` for the implementation checklist and end-to-end test cases.
