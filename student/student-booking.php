@@ -19,7 +19,6 @@ $db = $database->get_connection();
 
 $errors = [];
 $mentors = [];
-$mentorFields = [];
 $mentorLoadError = '';
 $bookingError = '';
 $bookingSaved = false;
@@ -47,6 +46,14 @@ try {
     }
     $result->free();
     $mentorQuery->close();
+    $mentorFields = [];
+                    $query = $db->prepare('SELECT mentorfield_id, mf_mentor, mf_field FROM mentor_field
+                    JOIN field ON field_id = mf.field_id 
+                    ORDER BY field_name');
+    $fieldId = (int) ($_POST['field_id'] ?? 0);
+    if(!isset($mentorFields[$mentorId][$fieldId])){
+        $errors[] = "Choose a valid field of focus";
+    }
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
     $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
@@ -311,7 +318,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             </div>
             <div class="booking-field">
                 <label for="field">Choose a field of focus</label>
-                <sele
+                <select id="field" name="field" required>
+                    <option value="" disabled selected>Select a field</option>
+                    <?php foreach ($mentorFields[$mentorId] ?? [] as $id => $name): ?>
+                        <option value="<?php echo (int) $id; ?>"<?php echo $fieldId == (int) $id ? 'selected' : '';?>>
+                        <?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8')?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
 
             </div>
             <div class="booking-field">
