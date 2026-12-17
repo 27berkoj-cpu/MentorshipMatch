@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/session.php';
 
 class Logout
 {

@@ -169,7 +169,7 @@
         </section>
         <section class = "container" id = "about-me">
             <h2>About Me</h2>
-            <textarea id = "about" name = "about-me" rows = "5" placeholder = "Tell us about yourself!" required></textarea>
+            <textarea id = "about" name = "about-me" rows = "5" placeholder = "Tell us about yourself! Include your school, age and academic interests!" required></textarea>
         </section>
         <section class = "container" id = "interests">
             <?php

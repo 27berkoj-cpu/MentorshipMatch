@@ -1,9 +1,9 @@
 <?php
-   // session_start();
+   
     require_once __DIR__ . '/../database/session.php';
     require_once __DIR__. '/../database/server.php';
-   // require_once __DIR__. '/../database/fields.php';
-
+    require_once __DIR__. '/../database/field.php';
+    
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $dbConn = new DBConn();
     $conn = $dbConn -> get_connection();
@@ -21,7 +21,7 @@
         $allowed_operator = ['=', '<=', '>='];
 
         if(!is_array($advanced)){
-            $advanced =[]; //Options are: email, date
+            $advanced =[]; //Options are: email
         }
 
         $conn -> begin_transaction();
