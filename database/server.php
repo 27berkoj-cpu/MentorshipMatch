@@ -4,7 +4,7 @@ class DBConn
 {
 
 
-// Atspace settings for deployment; provide the password privately when switching.
+// Keep these Atspace settings commented out for a future deployment switch.
     // private $host = 'pdb1050.atspace.me';
     // private $user = '4237754_mentorshipmatch';
     // private $pass = 'YOUR_ATSPACE_DB_PASSWORD';

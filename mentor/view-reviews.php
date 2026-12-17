@@ -54,11 +54,14 @@ try {
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
             </a>
             <nav class="site-nav" aria-label="Mentor navigation">
-                <a href="mentor-homepage.html">Dashboard</a>
+                <a href="mentor-homepage.php">Dashboard</a>
                 <a href="requests.php">Requests</a>
                 <a class="is-current" href="view-reviews.php" aria-current="page">Reviews</a>
                 <a href="mentor-report.php">Report</a>
-                <a href="profile.html">Profile</a>
+                <a href="profile.php">Profile</a>
+                <?php if (isset($_SESSION['user'])): ?>
+                    <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
+                <?php endif; ?>
             </nav>
         </header>
 

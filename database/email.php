@@ -51,6 +51,8 @@ function sendMentorSessionRequest( // Sends an email notifying the mentor that a
     string $studentName = '',
     string $session_datetime = '',
     string $fieldOfFocus = ''
-)
+):void{
+    
+}
 
 

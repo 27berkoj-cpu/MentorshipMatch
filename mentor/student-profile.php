@@ -56,8 +56,23 @@ if(!$studentId || $studentId < 1){ //If statement is used to check if a student 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']);?>'s Profile</title>
+    <link rel="stylesheet" href="../style/navbar.css">
 </head>
 <body>
-    
+    <header class="site-header">
+        <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
+            <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
+        </a>
+        <nav class="site-nav" aria-label="Mentor navigation">
+            <a href="mentor-homepage.php">Dashboard</a>
+            <a class="nav-cta" href="requests.php">Back to Requests</a>
+            <a href="view-reviews.php">Reviews</a>
+            <a href="mentor-report.php">Report</a>
+            <a href="profile.php">Profile</a>
+            <?php if (isset($_SESSION['user'])): ?>
+                <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
+            <?php endif; ?>
+        </nav>
+    </header>
 </body>
 </html>

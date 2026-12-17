@@ -1,0 +1,35 @@
+<?php
+require_once __DIR__ . '/../database/session.php';
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Search</title>
+    <link rel="stylesheet" href="../style/dashboard.css">
+    <link rel="stylesheet" href="../style/profile.css">
+    <link rel="stylesheet" href="../style/navbar.css">
+    <link rel="stylesheet" href="../style/forms.css">
+    <link rel="stylesheet" href="../style/searchpage.css">
+    <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
+            <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
+        </a>
+        <nav class="site-nav" aria-label="Mentor navigation">
+            <a href="mentor-homepage.php">Dashboard</a>
+            <a href="requests.php">Requests</a>
+            <a href="view-reviews.php">Reviews</a>
+            <a href="mentor-report.php">Report</a>
+            <a href="profile.php">Profile</a>
+            <?php if (isset($_SESSION['user'])): ?>
+                <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
+            <?php endif; ?>
+        </nav>
+    </header>
+</body>
+</html>

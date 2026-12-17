@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/session.php';
+
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -16,11 +23,14 @@
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
             </a>
             <nav class="site-nav" aria-label="Mentor navigation">
-                <a class="is-current" href="mentor-homepage.html" aria-current="page">Dashboard</a>
+                <a class="is-current" href="mentor-homepage.php" aria-current="page">Dashboard</a>
                 <a href="requests.php">Requests</a>
                 <a href="view-reviews.php">Reviews</a>
                 <a href="mentor-report.php">Report</a>
-                <a href="profile.html">Profile</a>
+                <a href="profile.php">Profile</a>
+                <?php if (isset($_SESSION['user'])): ?>
+                    <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
+                <?php endif; ?>
             </nav>
         </header>
         <footer class="home-footer">

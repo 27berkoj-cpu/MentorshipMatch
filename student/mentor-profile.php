@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../database/session.php';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -22,6 +26,9 @@
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
                 <a href="profile.php">Profile</a>
+                <?php if (isset($_SESSION['user'])): ?>
+                    <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
+                <?php endif; ?>
             </nav>
         </header>
         <section class="profile-page">
