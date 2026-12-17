@@ -45,3 +45,12 @@ function sendAccountCreationEmail( // Sends an email notifying the user of their
         error_log('Unable to send account creation email: ' . trim($emailError . ' ' . $emailOutput));
     }
 }
+function sendMentorSessionRequest( // Sends an email notifying the mentor that a student requested them.
+    string $recipientEmail, //All variables needed to send the email are passed in as parameters.
+    string $userName,
+    string $studentName = '',
+    string $session_datetime = '',
+    string $fieldOfFocus = ''
+)
+
+

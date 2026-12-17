@@ -198,7 +198,9 @@ function formatDuration($minutes) {
                             <strong>Type:</strong> <?php echo htmlspecialchars($request['type'], ENT_QUOTES, 'UTF-8'); ?>
                         </p>
                         <p>
-                            <strong><a href="../mentor/student-profile.php?<?php echo (int) $request['student_id']?>">View Student's Profile</a></strong>
+                            <a href="../mentor/student-profile.php?id=<?php echo (int) $request['student_id']; ?>">
+                            View Student's Profile
+                            </a>
                         </p>
                     </div>
 

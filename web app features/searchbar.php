@@ -1,8 +1,8 @@
 <?php
-    session_start();
+   // session_start();
     require_once __DIR__ . '/../database/session.php';
     require_once __DIR__. '/../database/server.php';
-    require_once __DIR__. '/../database/fields.php';
+   // require_once __DIR__. '/../database/fields.php';
 
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $dbConn = new DBConn();

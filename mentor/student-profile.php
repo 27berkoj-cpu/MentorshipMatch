@@ -3,6 +3,7 @@
 //Who are genuinely interested in a field of work that the mentor can teach
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //Grab files in order to access the variable and session variables
+require_once __DIR__ . '/../database/profile.php'; //Get the functions to grab a user's profile infomation.
 
 if ( //If statements are use to redirect the user if they are not the intended to view this page and for protection
     empty($_SESSION['user'])
@@ -34,7 +35,7 @@ $conn = $database->get_connection();
 
 if(!$studentId || $studentId < 1){ //If statement is used to check if a student is selected
     $error = 'Please choose a student before view a student profile';
-}else{ //Query used to get the student and their infomation
+}else{ //Query used to get the student and their info
     $getStudent = $conn->prepare('SELECT s.student_id, s.first_name, s.last_name, s.email, s.about_me 
     FROM studentstb s
     WHERE s.student_id = ?

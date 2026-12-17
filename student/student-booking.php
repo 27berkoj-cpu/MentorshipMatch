@@ -306,6 +306,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                <?php endif; ?>
             </div>
             <div class="booking-field">
+            
+            </div>
+            <div class="booking-field">
                 <label for="sessiondate">Choose a date or time</label>
                 <input type="datetime-local" id="sessiondate" name="sessiondate" step="900"
                         min="<?php echo $nextSlot; ?>" 
