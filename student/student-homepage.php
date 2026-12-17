@@ -1,5 +1,23 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
+if (
+    empty($_SESSION['user'])
+    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
+) {
+    header('Location: ../mainpages/login.html');
+    exit;
+}
+
+else if ($_SESSION['user']['role'] === 'mentor') {
+    header('Location: ../mentor/mentor-homepage.php');
+    exit;
+}
+else if ($_SESSION['user']['role'] === 'admin') {
+    header('Location: ../admin/dashboard.html');
+    exit;
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -31,6 +49,8 @@ require_once __DIR__ . '/../database/session.php';
                 <?php endif; ?>
             </nav>
         </header>
+
+       <h1 style="color: red;"><?php  echo $_SESSION['role'];?></h1>
 
 
         <footer class="home-footer">
