@@ -19,6 +19,7 @@ $db = $database->get_connection();
 
 $errors = [];
 $mentors = [];
+$mentorFields = [];
 $mentorLoadError = '';
 $bookingError = '';
 $bookingSaved = false;
@@ -310,7 +311,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             </div>
             <div class="booking-field">
                 <label for="field">Choose a field of focus</label>
-                
+                <sele
+
             </div>
             <div class="booking-field">
                 <label for="sessiondate">Choose a date or time</label>
