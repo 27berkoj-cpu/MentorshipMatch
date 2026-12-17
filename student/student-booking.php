@@ -309,7 +309,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                <?php endif; ?>
             </div>
             <div class="booking-field">
-            
+                <label for="field">Choose a field of focus</label>
+                
             </div>
             <div class="booking-field">
                 <label for="sessiondate">Choose a date or time</label>
