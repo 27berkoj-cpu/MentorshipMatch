@@ -1,5 +1,5 @@
 <?php
-
+//This file is many functions that would be used to send emails, this way repetivity of code would descrease and errors would be much easier to handle
 function sendAccountCreationEmail( // Sends an email notifying the user of their account creation.
     string $recipientEmail, //All variables needed to send the email are passed in as parameters.
     string $userName,
