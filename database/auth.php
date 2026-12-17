@@ -1,9 +1,9 @@
 <?php
-
+//This files is for looging into the web applicaiton, it checks if credits are valid and send the user to the approiote page
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/server.php';
 
-function redirectToLogin(string $error = 'invalid_request', string $role = '')
+function redirectToLogin(string $error = 'invalid_request', string $role = '') //Function to take the role and error message and send it back to user when there is an error.
 {
     $params = ['error' => $error];
     if (in_array($role, ['student', 'mentor','admin'], true)) {
