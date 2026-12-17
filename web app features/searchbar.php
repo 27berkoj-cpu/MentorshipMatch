@@ -20,7 +20,7 @@
         $allowed_operator = ['=', '<=', '>='];
 
         if(!is_array($advanced)){
-            $advanced =[];
+            $advanced =[]; //Options are: email, date
         }
 
         $conn -> begin_transaction();
@@ -31,15 +31,15 @@
             $sql = "SELECT CONCAT_WS(' ', first_name, last_name) AS name FROM {$table} 
             WHERE CONCAT_WS(' ', first_name, last_name) LIKE ?";
             $types = 's';
-            $params = [$search_term];
+            $params = [$search_term]; //Query to get all the mentors with this name or current career
 
-            if(in_array('email', $advanced, true) && $email !== ''){
+            if(in_array('email', $advanced, true) && $email !== ''){ //search by email
                 $sql .= " AND email LIKE ?";
                 $types .= 's';
                 $params[] = $emailS;
             }
 
-            if(in_array('date', $advanced, true) && $date !== '' && in_array($operator, $allowed_operator, true)){
+            if(in_array('date', $advanced, true) && $date !== '' && in_array($operator, $allowed_operator, true)){ //search by date
                 $sql .= " AND created_at {$operator} ?";
                 $types .= 's';
                 $params[] = $date;
