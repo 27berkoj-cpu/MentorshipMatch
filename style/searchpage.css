@@ -1,5 +1,5 @@
 .results {
-    display: flex;
+    display: grid;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 12px;
@@ -9,7 +9,11 @@
     border-radius: 30px;
     margin: 15px;
     box-sizing: border-box;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    /* keep your border, padding, background, radius, margin */
 }
+
 .entry {
     flex: 1 1 220px;
     min-width: 0;
