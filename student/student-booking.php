@@ -3,6 +3,8 @@
 
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/field.php';
+require_once __DIR__ . '/../database/email.php';
 
 if (
     empty($_SESSION['user'])
@@ -28,6 +30,9 @@ $sessionDate = '';
 $duration = 0;
 $sessionType = '';
 $status = 'pending';
+$fieldNames = [];
+$mentorFields = [];
+$fieldId = 0;
 
 // Making sure the slots are in 15 minute intervals, rounded up to the next quarter hour.
 $nextSlot = date('Y-m-d\TH:i', (int) (ceil(time() / 900) * 900));
@@ -46,13 +51,16 @@ try {
     }
     $result->free();
     $mentorQuery->close();
+
     $mentorFields = [];
-                    $query = $db->prepare('SELECT mentorfield_id, mf_mentor, mf_field FROM mentor_field
-                    JOIN field ON field_id = mf.field_id 
-                    ORDER BY field_name');
-    $fieldId = (int) ($_POST['field_id'] ?? 0);
-    if(!isset($mentorFields[$mentorId][$fieldId])){
-        $errors[] = "Choose a valid field of focus";
+    $resultFields = $db->query(
+        'SELECT mf.mf_mentor, f.idfields, f.field
+         FROM mentor_field mf
+         JOIN feilds f ON f.idfields = mf.mf_field
+         ORDER BY f.field'
+    );
+    while ($row = $resultFields->fetch_assoc()) {
+        $mentorFields[$row['mf_mentor']][$row['idfields']] = $row['field'];
     }
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
@@ -65,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $sessionDate = trim($_POST['sessiondate'] ?? '');
     $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT);
     $sessionType = trim($_POST['sessiontype'] ?? '');
+    $fieldId = filter_input(INPUT_POST, 'field_id', FILTER_VALIDATE_INT);
 
     // A datetime-local value must be present and parse as a valid date/time.
     if (empty($sessionDate)) {
@@ -80,13 +89,17 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if (!in_array($sessionType, ['Video call', 'Chat Session'], true)) {
         $errors[] = "Session type is required.";
     }
+    if (!isset($mentorFields[$mentorId][$fieldId])) {
+    $errors[] = "Choose a valid field of focus.";
+    }
+
 
     // Do not trust an ID just because it was submitted by the browser.
     $mentorIds = array_map('strval', array_column($mentors, 'id'));
     if ($mentorId === '' || !in_array($mentorId, $mentorIds, true)) {
         $errors[] = "Choose a valid mentor.";
     }
-
+   
     if (empty($errors)) {
         $selectedMentor = null;
         foreach ($mentors as $mentor) {
@@ -99,23 +112,23 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         try {
             // Prepared statement required: submitted booking values are bound below.
             $insert = $db->prepare(
-                'INSERT INTO session_requests
-                    (student_id, mentor_id, session_datetime, duration, session_type, status, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?,NOW())'
-            );
+            'INSERT INTO session_requests
+        (student_id, mentor_id, field_id, session_datetime, duration, session_type, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
+        );
             $studentId = (int) $_SESSION['user']['id'];
             $mentorId = (int) $mentorId;
-            $sessionDateTime = str_replace('T', ' ', $sessionDate);
+            $fieldId = (int) ($fieldId ?? 0);
+            $sessionDateTime = str_replace('T', ' ', $sessionDate); // Convert to SQL DATETIME format.
             // Bind the booking values so submitted data cannot alter the SQL statement.
-            $insert->bind_param(
-                    'iisiss',
-                    $studentId,
-                    $mentorId,
-                    $sessionDateTime,
-                    $duration,
-                    $sessionType,
-                    $status
-                );
+            $insert->bind_param('iiisiss', 
+            $studentId, 
+            $mentorId, 
+            $fieldId,
+            $sessionDateTime, 
+            $duration, 
+            $sessionType, 
+            $status);
             $insert->execute();
             $insert->close();
             $bookingSaved = true;
@@ -127,51 +140,21 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         
 
         if ($bookingSaved && $selectedMentor !== null) {
-            $emailScript = __DIR__ . '/../web app features/session-notification.py';
-            $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
             $recipientEmail = $_SESSION['user']['email'] ?? '';
             $studentName = trim(
                 ($_SESSION['user']['first_name'] ?? '') . ' ' .
                 ($_SESSION['user']['last_name'] ?? '')
             );
-            
-            if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
-                error_log('Unable to send booking email: the signed-in student has no valid email address.');
-            } elseif (!function_exists('proc_open')) {
-                error_log('Unable to send booking email: PHP proc_open is unavailable.');
-            } else {
-                // Pass booking data separately so shell metacharacters aren't interpreted.
-                $process = proc_open([
-                    $python,
-                    $emailScript,
-                    $recipientEmail,
-                    $studentName ?: 'Student',
-                    trim($selectedMentor['first_name'] . ' ' . $selectedMentor['last_name']),
-                    $sessionDate,
-                    (string) $duration,
-                    $sessionType,
-                    trim($selectedMentor['current_career'] ?? ''),
-                    trim($selectedMentor['field'] ?? ''),
-                ], [
-                    0 => ['pipe', 'r'],
-                    1 => ['pipe', 'w'],
-                    2 => ['pipe', 'w'],
-                ], $pipes); 
-
-                if (is_resource($process)) {
-                    fclose($pipes[0]);
-                    $emailOutput = stream_get_contents($pipes[1]);
-                    $emailError = stream_get_contents($pipes[2]);
-                    fclose($pipes[1]);
-                    fclose($pipes[2]);
-                    $emailSent = proc_close($process) === 0;
-                    if (!$emailSent) {
-                        error_log(trim($emailError . ' ' . $emailOutput));
-                    }
-                } else {
-                    error_log('Unable to start the Python process for the booking email.');
-                }
-            }
+            $emailSent = sendBookingConfirmationEmail(
+                $recipientEmail,
+                $studentName,
+                trim($selectedMentor['first_name'] . ' ' . $selectedMentor['last_name']),
+                $sessionDate,
+                $duration,
+                $sessionType,
+                trim($selectedMentor['current_career'] ?? ''),
+                $mentorFields[$mentorId][$fieldId]
+            );
 
             $mentorEmail = trim($selectedMentor['email'] ?? '');
             $studentEmail = trim($_SESSION['user']['email'] ?? '');
@@ -180,53 +163,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 ($_SESSION['user']['last_name'] ?? '')
             );
             $mentorName = trim($selectedMentor['first_name'] . ' ' . $selectedMentor['last_name']);
-            $baseUrl = rtrim(
-                getenv('MENTORSHIPMATCH_BASE_URL') ?: 'http://localhost/adp2/MentorshipMatch',
-                '/'
+            sendMentorSessionRequest(
+                $mentorEmail,
+                $mentorName,
+                $studentName,
+                $studentEmail,
+                $sessionDate,
+                $duration,
+                $sessionType,
+                $mentorFields[$mentorId][$fieldId]
             );
-            $requestsUrl = $baseUrl . '/mentor/requests.php';
-
-            if (!filter_var($mentorEmail, FILTER_VALIDATE_EMAIL)) {
-                error_log('Unable to notify mentor: the selected mentor has no valid email address.');
-            } elseif (!filter_var($studentEmail, FILTER_VALIDATE_EMAIL)) {
-                error_log('Unable to notify mentor: the signed-in student has no valid email address.');
-            } elseif (!function_exists('proc_open')) {
-                error_log('Unable to notify mentor: PHP proc_open is unavailable.');
-            } else {
-                $emailScript = __DIR__ . '/../web app features/session-notification.py';
-                $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
-                $process = proc_open([
-                    $python,
-                    $emailScript,
-                    '--mentor-notification',
-                    $mentorEmail,
-                    $mentorName,
-                    $studentName,
-                    $studentEmail,
-                    $sessionDate,
-                    (string) $duration,
-                    $sessionType,
-                    $requestsUrl,
-                ], [
-                    0 => ['pipe', 'r'],
-                    1 => ['pipe', 'w'],
-                    2 => ['pipe', 'w'],
-                ], $pipes);
-
-                if (is_resource($process)) {
-                    fclose($pipes[0]);
-                    $emailOutput = stream_get_contents($pipes[1]);
-                    $emailError = stream_get_contents($pipes[2]);
-                    fclose($pipes[1]);
-                    fclose($pipes[2]);
-
-                    if (proc_close($process) !== 0) {
-                        error_log('Unable to send mentor booking notification: ' . trim($emailError . ' ' . $emailOutput));
-                    }
-                } else {
-                    error_log('Unable to start the Python process for the mentor booking notification.');
-                }
-            }
         }
     }
 }
@@ -307,7 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                             $label = $fullName . ($details ? ' - ' . implode(' | ', $details) : '');
                         ?>
                         <option value="<?php echo htmlspecialchars((string) $mentor['id'], ENT_QUOTES, 'UTF-8'); ?>"
-                            <?php echo $mentorId === (string) $mentor['id'] ? 'selected' : ''; ?>>
+                            <?php echo (string) $mentorId === (string) $mentor['id'] ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?>
                         </option>
                     <?php endforeach; ?>
@@ -317,8 +263,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                <?php endif; ?>
             </div>
             <div class="booking-field">
-                <label for="field">Choose a field of focus</label>
-                <select id="field" name="field" required>
+                <label for="field_id">Choose a field to focus on</label>
+                <select id="field_id" name="field_id" required>
                     <option value="" disabled selected>Select a field</option>
                     <?php foreach ($mentorFields[$mentorId] ?? [] as $id => $name): ?>
                         <option value="<?php echo (int) $id; ?>"<?php echo $fieldId == (int) $id ? 'selected' : '';?>>
@@ -366,6 +312,19 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         <small>Team Members: Joshua Berko, Thavael Noel, Shou Lin, Kyle Palermini</small><br>
         <small>Delaware, Ohio  2026-2027</small>
     </footer>
+
+    <script>
+const mentorFields = <?php echo json_encode((object) $mentorFields, JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+const mentorSelect = document.getElementById('mentor_id');
+const fieldSelect = document.getElementById('field_id');
+
+mentorSelect.addEventListener('change', () => {
+    fieldSelect.length = 1;
+    Object.entries(mentorFields[mentorSelect.value] || {}).forEach(([id, name]) => {
+        fieldSelect.add(new Option(name, id));
+    });
+});
+</script>
 </body>
 </html>
 

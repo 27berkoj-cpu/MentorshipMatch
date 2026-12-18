@@ -9,11 +9,24 @@
     $conn = $dbConn -> get_connection();
     
 
-    if($_SERVER['REQUEST_METHOD'] === 'GET'){
+    if(
+        $_SERVER['REQUEST_METHOD'] === 'GET'
+        && (
+            isset($_GET['search'])
+            || isset($_GET['role'])
+            || isset($_GET['advanced'])
+            || isset($_GET['date'])
+            || isset($_GET['email'])
+            || isset($_GET['operator'])
+        )
+    ){
         Search::resetResults();
         $search = trim($_GET['search'] ?? '');
         $role = trim($_GET['role'] ?? '');
         $tables = ['student' => '`4237754_mentorshipmatch`.studentstb', 'mentor' => '`4237754_mentorshipmatch`.mentorstb'];
+        if (!array_key_exists($role, $tables)) {
+            exit;
+        }
         $advanced = $_GET['advanced'] ?? [];
         $date = trim($_GET['date'] ?? '');
         $email = trim($_GET['email'] ?? '');

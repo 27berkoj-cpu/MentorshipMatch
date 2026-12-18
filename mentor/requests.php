@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/email.php';
 
 if (empty($_SESSION['user']) || !is_array($_SESSION['user'])) {
     header('Location: ../mainpages/login.html');
@@ -24,10 +25,6 @@ $database = new DBConn();
 $db = $database->get_connection();
 
 // Get the mentor's ID from the session in order to get their requests from the database.
-//Create a CRSF token for the page if one doesn't already exist. This is used to prevent cross-site request forgery attacks when updating the status of a request.
-if (empty($_SESSION['mentor_requests_csrf_token'])) {
-    $_SESSION['mentor_requests_csrf_token'] = bin2hex(random_bytes(32));
-}
 
 $statusError = '';
 $requestLoadError = '';
@@ -37,12 +34,9 @@ $allowedStatuses = ['accepted', 'declined'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $requestId = filter_input(INPUT_POST, 'request_id', FILTER_VALIDATE_INT); //Make sure request_id is a valid integer
     $status = $_POST['status'] ?? ''; //Get status form the post data
-    $csrfToken = $_POST['csrf_token'] ?? ''; //Get the CSRF token from the post data
 
     if (
-        !is_string($csrfToken) //we check if the CSRF token is a string
-        || !hash_equals($_SESSION['mentor_requests_csrf_token'], $csrfToken) //check if the CRSF token matches the one stored in the sessions
-        || $requestId === false //check if the request_id is a valid integer
+        $requestId === false //check if the request_id is a valid integer
         || $requestId === null //check if the request_id is null
         || $requestId < 1
         || !is_string($status)
@@ -52,6 +46,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $statusError = 'Unable to update the request. Please refresh the page and try again.'; //if any of the above checks fail, we set an error message to be displayed to the user as an default
     } else {
         try {
+            $requestDetails = null;
+            if ($status === 'accepted') {
+                $details = $db->prepare(
+                    'SELECT r.session_datetime, r.duration, r.session_type,
+                            s.email, s.first_name, s.last_name, f.field
+                       FROM session_requests r
+                       JOIN studentstb s ON s.student_id = r.student_id
+                       JOIN feilds f ON f.idfields = r.field_id
+                      WHERE r.id = ?
+                        AND r.mentor_id = ?
+                        AND r.status = \'pending\''
+                );
+                $details->bind_param('ii', $requestId, $mentorId);
+                $details->execute();
+                $requestDetails = $details->get_result()->fetch_assoc();
+                $details->close();
+            }
+
             // Scope the update to this mentor and pending requests to prevent unauthorized or repeated decisions.
             //We also check that the request is still pending to prevent updating a request that has already been accepted or declined.
             $update = $db->prepare(
@@ -72,6 +84,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 http_response_code(409);
                 $statusError = 'This request could not be updated. It may no longer be pending.';
             } else {
+                if ($status === 'accepted' && $requestDetails !== null) {
+                    $studentName = trim(
+                        ($requestDetails['first_name'] ?? '') . ' ' .
+                        ($requestDetails['last_name'] ?? '')
+                    );
+                    $mentorName = trim(
+                        ($_SESSION['user']['first_name'] ?? '') . ' ' .
+                        ($_SESSION['user']['last_name'] ?? '')
+                    );
+                    sendSessionAcceptedEmail(
+                        trim($requestDetails['email'] ?? ''),
+                        $studentName ?: 'Student',
+                        $mentorName ?: 'Mentor',
+                        (string) $requestDetails['session_datetime'],
+                        (int) $requestDetails['duration'],
+                        (string) $requestDetails['session_type'],
+                        (string) ($requestDetails['field'] ?? 'Not specified')
+                    );
+                }
                 header('Location: requests.php');
                 exit;
             }
@@ -211,7 +242,6 @@ function formatDuration($minutes) {
                         <!-- Decisions are available only while a request is pending. -->
                         <form class="request-actions" method="post" action="requests.php">
                             <input type="hidden" name="request_id" value="<?php echo (int) $request['id']; ?>">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['mentor_requests_csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                             <?php foreach ($allowedStatuses as $status): ?>
                                 <button class="request-action" type="submit" name="status" value="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>">
                                     <?php echo htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8'); ?>

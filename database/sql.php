@@ -1,6 +1,5 @@
 <?php
     require_once __DIR__. '/server.php';
-    require_once __DIR__. '/field.php';
     class SQL{
         private string $sqlDelete, $sqlSelect, $statement = "";
 

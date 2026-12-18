@@ -96,7 +96,7 @@ try {
                         <img src="<?= htmlspecialchars($mentor['picture_path'] ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="Profile picture" id="photo">
                         <h3><?= htmlspecialchars($mentorName, ENT_QUOTES, 'UTF-8') ?></h3>
                         <p>Current Career: <?= htmlspecialchars($currentCareer ?: 'Not provided', ENT_QUOTES, 'UTF-8') ?></p>
-                        <a href="../student/mentor-profile.php">View Full Profile</a>
+                        <a href="../student/mentor-profile.php?mentor_id=<?= htmlspecialchars($mentor['id'] ?? '', ENT_QUOTES, 'UTF-8') ?>">View Full Profile</a>
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>

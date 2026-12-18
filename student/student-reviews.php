@@ -138,9 +138,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a href="sessions.php">&larr; Back to sessions</a>
-                <?php if (isset($_SESSION['user'])): ?>
-                    <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
-                <?php endif; ?>
             </nav>
         </header>
 

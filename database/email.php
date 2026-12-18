@@ -45,14 +45,189 @@ function sendAccountCreationEmail( // Sends an email notifying the user of their
         error_log('Unable to send account creation email: ' . trim($emailError . ' ' . $emailOutput));
     }
 }
-function sendMentorSessionRequest( // Sends an email notifying the mentor that a student requested them.
-    string $recipientEmail, //All variables needed to send the email are passed in as parameters.
-    string $userName,
-    string $studentName = '',
-    string $session_datetime = '',
-    string $fieldOfFocus = ''
-):void{
-    
+function sendBookingConfirmationEmail(
+    string $recipientEmail,
+    string $studentName,
+    string $mentorName,
+    string $sessionDate,
+    int $duration,
+    string $sessionType,
+    string $mentorCareer,
+    string $fieldOfFocus
+): bool {
+    if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+        error_log('Unable to send booking email: the signed-in student has no valid email address.');
+        return false;
+    }
+
+    if (!function_exists('proc_open')) {
+        error_log('Unable to send booking email: PHP proc_open is unavailable.');
+        return false;
+    }
+
+    $emailScript = __DIR__ . '/../web app features/session-notification.py';
+    $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
+    $process = proc_open([
+        $python,
+        $emailScript,
+        $recipientEmail,
+        $studentName ?: 'Student',
+        $mentorName,
+        $sessionDate,
+        (string) $duration,
+        $sessionType,
+        $mentorCareer,
+        $fieldOfFocus,
+    ], [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ], $pipes);
+
+    if (!is_resource($process)) {
+        error_log('Unable to start the Python process for the booking email.');
+        return false;
+    }
+
+    fclose($pipes[0]);
+    $emailOutput = stream_get_contents($pipes[1]);
+    $emailError = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+
+    if (proc_close($process) !== 0) {
+        error_log('Unable to send booking email: ' . trim($emailError . ' ' . $emailOutput));
+        return false;
+    }
+
+    return true;
+}
+
+function sendMentorSessionRequest(
+    string $mentorEmail,
+    string $mentorName,
+    string $studentName,
+    string $studentEmail,
+    string $sessionDate,
+    int $duration,
+    string $sessionType,
+    string $fieldOfFocus
+): bool {
+    if (!filter_var($mentorEmail, FILTER_VALIDATE_EMAIL)) {
+        error_log('Unable to notify mentor: the selected mentor has no valid email address.');
+        return false;
+    }
+
+    if (!filter_var($studentEmail, FILTER_VALIDATE_EMAIL)) {
+        error_log('Unable to notify mentor: the signed-in student has no valid email address.');
+        return false;
+    }
+
+    if (!function_exists('proc_open')) {
+        error_log('Unable to notify mentor: PHP proc_open is unavailable.');
+        return false;
+    }
+
+    $baseUrl = rtrim(
+        getenv('MENTORSHIPMATCH_BASE_URL') ?: 'http://localhost/adp2/MentorshipMatch',
+        '/'
+    );
+    $requestsUrl = $baseUrl . '/mentor/requests.php';
+    $emailScript = __DIR__ . '/../web app features/session-notification.py';
+    $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
+    $process = proc_open([
+        $python,
+        $emailScript,
+        '--mentor-notification',
+        $mentorEmail,
+        $mentorName,
+        $studentName,
+        $studentEmail,
+        $sessionDate,
+        (string) $duration,
+        $sessionType,
+        $fieldOfFocus,
+        $requestsUrl,
+    ], [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ], $pipes);
+
+    if (!is_resource($process)) {
+        error_log('Unable to start the Python process for the mentor booking notification.');
+        return false;
+    }
+
+    fclose($pipes[0]);
+    $emailOutput = stream_get_contents($pipes[1]);
+    $emailError = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+
+    if (proc_close($process) !== 0) {
+        error_log('Unable to send mentor booking notification: ' . trim($emailError . ' ' . $emailOutput));
+        return false;
+    }
+
+    return true;
+}
+
+function sendSessionAcceptedEmail(
+    string $studentEmail,
+    string $studentName,
+    string $mentorName,
+    string $sessionDate,
+    int $duration,
+    string $sessionType,
+    string $fieldOfFocus
+): bool {
+    if (!filter_var($studentEmail, FILTER_VALIDATE_EMAIL)) {
+        error_log('Unable to send session acceptance email: the student has no valid email address.');
+        return false;
+    }
+
+    if (!function_exists('proc_open')) {
+        error_log('Unable to send session acceptance email: PHP proc_open is unavailable.');
+        return false;
+    }
+
+    $emailScript = __DIR__ . '/../web app features/session-notification.py';
+    $python = getenv('MENTORSHIPMATCH_PYTHON') ?: 'python';
+    $process = proc_open([
+        $python,
+        $emailScript,
+        '--session-accepted',
+        $studentEmail,
+        $studentName,
+        $mentorName,
+        $sessionDate,
+        (string) $duration,
+        $sessionType,
+        $fieldOfFocus,
+    ], [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ], $pipes);
+
+    if (!is_resource($process)) {
+        error_log('Unable to start the Python process for the session acceptance email.');
+        return false;
+    }
+
+    fclose($pipes[0]);
+    $emailOutput = stream_get_contents($pipes[1]);
+    $emailError = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+
+    if (proc_close($process) !== 0) {
+        error_log('Unable to send session acceptance email: ' . trim($emailError . ' ' . $emailOutput));
+        return false;
+    }
+
+    return true;
 }
 
 

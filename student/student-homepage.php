@@ -50,7 +50,7 @@ else if ($_SESSION['user']['role'] === 'admin') {
             </nav>
         </header>
 
-       <h1 style="color: red;"><?php  echo $_SESSION['role'];?></h1>
+       
 
 
         <footer class="home-footer">

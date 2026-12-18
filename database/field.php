@@ -1,5 +1,6 @@
 <?php
     require_once __DIR__. '/server.php';
+    require_once __DIR__. '/sql.php';
     class Field{
         private int $id;
         private string $field;
