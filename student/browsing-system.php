@@ -2,7 +2,6 @@
 
 require_once __DIR__. '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //grab the files need to access database and the session
-require_once __DIR__ . '/../web app features/searchbar.php'; // grab the file that contains the search bar function
 
 if (
     empty($_SESSION['user'])
@@ -14,6 +13,13 @@ if (
 }
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); // Enable MySQLi exceptions before creating a connection.
+require_once __DIR__ . '/../web app features/searchbar.php';
+
+$searchQuery = $_GET['search'] ?? '';
+$searchQuery = is_string($searchQuery) ? trim($searchQuery) : '';
+
+$field = $_GET['field'] ?? 'all';
+$field = is_string($field) && array_key_exists($field, SEARCH_FIELDS_BROWSING_SYSTEM) ? $field : 'all';
 
 $errors = []; //Make an empty array to hold errors
 $mentors = []; //Make an empty array to hold the mentors
@@ -30,30 +36,39 @@ try {
 
 if ($db !== null) {
     try {
-        require_once __DIR__ . '/../web app features/searchbar.php'; // Load search handling after the database and strict reporting are configured.
-
-        $query = $db->prepare(
-            'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
-             FROM mentorstb
-             ORDER BY first_name, last_name'
-        ); //Query the database to get all mentors and their name current career, picture path (since thats all we need), ordered by first and last name
-        $query->execute();
-        $result = $query->get_result();
-
-        while ($mentor = $result->fetch_assoc()) {
-            $mentors[] = $mentor;
-        }
-
-        $result->free();
-        $query->close();
+        $mentors = findMentorsForBrowsing($db, $searchQuery, $field);
     } catch (mysqli_sql_exception $e) {
         error_log($e->getMessage());
         $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
     }
 }
 
+function mentorBrowsingPictureUrl(?string $picturePath): string
+{
+    $picturePath = trim($picturePath ?? '');
+    $default = '../Images/DefaultProfilePics/DefaultAcc1.png';
 
+    if ($picturePath === '') {
+        return $default;
+    }
+    if (preg_match('/^(?:https?:)?\/\//i', $picturePath) === 1 || str_starts_with($picturePath, 'data:image/')) {
+        return $picturePath;
+    }
+    if (str_starts_with($picturePath, '/')) {
+        return $picturePath;
+    }
+    if (str_starts_with($picturePath, './Images/')) {
+        return '../' . substr($picturePath, 2);
+    }
+    if (str_starts_with($picturePath, '../')) {
+        return $picturePath;
+    }
+    if (str_starts_with($picturePath, 'Images/')) {
+        return '../' . $picturePath;
+    }
 
+    return $picturePath;
+}
 
 ?><!DOCTYPE html>
 <html lang="en">
@@ -65,7 +80,7 @@ if ($db !== null) {
         <link rel="stylesheet" href="../style/dashboard.css">
         <link rel="stylesheet" href="../style/navbar.css">
         <link rel="stylesheet" href="../style/forms.css">
-        <link rel="stylesheet" href="../style/searchpage.css">
+        <link rel="stylesheet" href="../style/searchpage.css?v=2">
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
     </head>
     <body>
@@ -87,10 +102,7 @@ if ($db !== null) {
         </header>
 
     <main class="browsing-box">
-    <div class="searchbar">
-        <input class="search" type="text" placeholder="Search...">
-        <button class="search button" type="submit">Search</button>
-    </div>
+    <?php SearchbarMentorBrowsing($searchQuery, $field); ?>
     <section>
         <div class="results"> <!-- Give class results flexbox so results display in in a grid horizontally. -->
             <?php if ($mentorLoadError !== ''): ?>
@@ -102,9 +114,10 @@ if ($db !== null) {
                     <?php
                     $mentorName = trim($mentor['first_name'] . ' ' . $mentor['last_name']);
                     $currentCareer = trim($mentor['current_career'] ?? '');
+                    $pictureUrl = mentorBrowsingPictureUrl($mentor['picture_path'] ?? null);
                     ?>
                     <div class="entry">
-                        <img src="<?= htmlspecialchars($mentor['picture_path'] ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="Profile picture" id="photo">
+                        <img class="mentor-photo" src="<?= htmlspecialchars($pictureUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($mentorName ?: 'Mentor', ENT_QUOTES, 'UTF-8') ?> profile picture" onerror="this.onerror=null;this.src='../Images/DefaultProfilePics/DefaultAcc1.png';">
                         <h3><?= htmlspecialchars($mentorName, ENT_QUOTES, 'UTF-8') ?></h3>
                         <p>Current Career: <?= htmlspecialchars($currentCareer ?: 'Not provided', ENT_QUOTES, 'UTF-8') ?></p>
                         <a href="../student/mentor-profile.php?mentor_id=<?= htmlspecialchars($mentor['id'] ?? '', ENT_QUOTES, 'UTF-8') ?>">View Full Profile</a>
