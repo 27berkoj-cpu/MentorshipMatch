@@ -3,26 +3,10 @@ require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/email.php';
 
-if (empty($_SESSION['user']) || !is_array($_SESSION['user'])) {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
-
-// Only the mentor role can view and respond to session requests.
-// Making sure only mentors are on the page.  If not then redirect them to the login page.
-if (($_SESSION['user']['role'] ?? '') !== 'mentor') {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
-
-$mentorId = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT);
-if (!$mentorId || $mentorId < 1) {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
-
+DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
 $database = new DBConn();
 $db = $database->get_connection();
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Get the mentor's ID from the session in order to get their requests from the database.
 

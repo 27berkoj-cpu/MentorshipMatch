@@ -13,32 +13,43 @@ if (
     exit;
 }
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); //set up database connection and load query error handling
-$database = new DBConn();
-$db = $database->get_connection();
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); // Enable MySQLi exceptions before creating a connection.
 
 $errors = []; //Make an empty array to hold errors
 $mentors = []; //Make an empty array to hold the mentors
-$mentorLoadError = ''; //Make an empty string to hold  errors
+$mentorLoadError = ''; //Make an empty string to hold errors
+$db = null;
 
 try {
-    $query = $db->prepare(
-        'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
-         FROM mentorstb
-         ORDER BY first_name, last_name'
-    ); //Query the database to get all mentors and their name current career, picture path (since thats all we need), ordered by first and last name
-    $query->execute();
-    $result = $query->get_result();
-
-    while ($mentor = $result->fetch_assoc()) {
-        $mentors[] = $mentor;
-    }
-
-    $result->free();
-    $query->close();
+    $database = new DBConn();
+    $db = $database->get_connection();
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
-    $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
+    $mentorLoadError = 'Database unavailable. Please try again later.';
+}
+
+if ($db !== null) {
+    try {
+        require_once __DIR__ . '/../web app features/searchbar.php'; // Load search handling after the database and strict reporting are configured.
+
+        $query = $db->prepare(
+            'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
+             FROM mentorstb
+             ORDER BY first_name, last_name'
+        ); //Query the database to get all mentors and their name current career, picture path (since thats all we need), ordered by first and last name
+        $query->execute();
+        $result = $query->get_result();
+
+        while ($mentor = $result->fetch_assoc()) {
+            $mentors[] = $mentor;
+        }
+
+        $result->free();
+        $query->close();
+    } catch (mysqli_sql_exception $e) {
+        error_log($e->getMessage());
+        $mentorLoadError = 'Mentor list could not be loaded. Please try again later.';
+    }
 }
 
 

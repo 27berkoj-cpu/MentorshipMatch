@@ -1,5 +1,11 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
+
+DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
+$database = new DBConn();
+$conn = $database->get_connection();
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 ?>
 
 <!DOCTYPE html>

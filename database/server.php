@@ -38,6 +38,40 @@ class DBConn
         $this->conn->close();
     }
 
+    public static function check_ifstudent()
+    {
+        if (
+            empty($_SESSION['user'])
+            || ($_SESSION['user']['role'] ?? '') !== 'student'
+            || (int) ($_SESSION['user']['id'] ?? 0) <= 0
+        ) { //redirect user to signup if they are not signed in as a student
+            header('Location: ../mainpages/login.html');
+            exit;
+        }
+    }
+    public static function check_ifmentor()
+    {
+        if (
+            empty($_SESSION['user'])
+            || ($_SESSION['user']['role'] ?? '') !== 'mentor'
+            || (int) ($_SESSION['user']['id'] ?? 0) <= 0
+        ) { //redirect user to signup if they are not signed in as a mentor
+            header('Location: ../mainpages/login.html');
+            exit;
+        }
+    }
+    public static function check_ifadmin()
+    {
+        if (
+            empty($_SESSION['user'])
+            || ($_SESSION['user']['role'] ?? '') !== 'admin'
+            || (int) ($_SESSION['user']['id'] ?? 0) <= 0
+        ) { //redirect user to signup if they are not signed in as an admin
+            header('Location: ../mainpages/login.html');
+            exit;
+        }
+    }
+
     
 }
 ?>

@@ -2,14 +2,7 @@
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 
-if (
-    empty($_SESSION['user'])
-    || ($_SESSION['user']['role'] ?? '') !== 'student'
-    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
-) {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
+DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $database = new DBConn();
 $db = $database->get_connection();

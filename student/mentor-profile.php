@@ -2,24 +2,8 @@
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 
-$mentorId = filter_var($_GET['mentor_id'] ?? null, FILTER_VALIDATE_INT);
-
-if (
-    empty($_SESSION['user'])
-    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
-) {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
-
-else if ($_SESSION['user']['role'] === 'mentor') {
-    header('Location: ../mentor/mentor-homepage.php');
-    exit;
-}
-else if ($_SESSION['user']['role'] === 'admin') {
-    header('Location: ../admin/dashboard.html');
-    exit;
-}
+DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
+$mentorId = isset($_GET['mentor_id']) ? (int) $_GET['mentor_id'] : null;
 
 $errors = "";
 $mentor = null;

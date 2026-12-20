@@ -1,23 +1,15 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
-
-if (
-    empty($_SESSION['user'])
-    || ($_SESSION['user']['role'] ?? '') !== 'mentor'
-    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
-) {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
-
+DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
+$database = new DBConn();
+$conn = $database->get_connection();
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $mentorId = (int) $_SESSION['user']['id'];
 $reviews = [];
 $reviewsError = '';
 
 try {
-    $database = new DBConn();
-    $conn = $database->get_connection();
     $query = $conn->prepare(
         'SELECT r.reviews_id, r.rating, r.review_msg, r.created_at,
                 CONCAT_WS(\' \', s.first_name, s.last_name) AS student_name

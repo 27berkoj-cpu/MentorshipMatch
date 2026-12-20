@@ -5,24 +5,9 @@ require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //Grab files in order to access the variable and session variables
 require_once __DIR__ . '/../database/profile.php'; //Get the functions to grab a user's profile infomation.
 
-if ( //If statements are use to redirect the user if they are not the intended to view this page and for protection
-    empty($_SESSION['user'])
-    || (int) ($_SESSION['user']['id'] ?? 0) <= 0
-) {
-    header('Location: ../mainpages/login.html');
-    exit;
-}
+DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
 
-else if ($_SESSION['user']['role'] === 'student') {
-    header('Location: ../student/student-homepage.php');
-    exit;
-}
-else if ($_SESSION['user']['role'] === 'admin') {
-    header('Location: ../admin/dashboard.html');
-    exit;
-}
-
-$studentId = filter_var(
+$studentId = filter_var( //Check if the student_id is set in the GET or POST request and validate it as an integer
     $_SESSION['REQUEST_METHOD'] === 'POST'
     ? ($_POST['student_id'] ?? null)
     : ($_GET['student_id'] ?? null),
