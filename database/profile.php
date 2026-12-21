@@ -192,32 +192,56 @@ function saveProfile(array $me, bool $create): void {
     $profile['complete'] = isComplete($profile, $s['required']);
     respond($create ? 201 : 200, ['profile' => $profile]);
 }
+function getProfileById(int $id, string $role){
+    $database = new DBConn();
+    $conn = $database->get_connection();
 
-// Routes the request.
-try {
-    $method = $_SERVER['REQUEST_METHOD'];
-    $path   = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
-    $path   = preg_replace('#^.*/' . preg_quote(basename(__FILE__), '#') . '#i', '', $path) ?: '/';
-    $path   = rtrim($path, '/') ?: '/';
-    $me     = currentUser();
+    if($role === 'student'){
+        $query = "SELECT student_id, first_name, last_name, email, about_me, picture_path, created_at
+        FROM studentstb
+        WHERE student_id = ?;";
+    }elseif($role === 'mentor'){
+        $query = "SELECT mentor_id, first_name, last_name, email, current_career, about_me, picture_path, rating, created_at
+        FROM mentorstb
+        WHERE mentor_id = ?";
+    }else{
+        $conn->close();
+        return null;
+    }
+    $statement = $conn->prepare($query);
+    $statement-> bind_param("i",$id);
+    $statement->execute();
 
-    if ($path === '/profile' || $path === '/') {
-        match ($method) {
-            'GET'          => readProfile($me, $me['role'], $me['id']),
-            'POST'         => saveProfile($me, true),
-            'PUT', 'PATCH' => saveProfile($me, false),
-            default        => fail(405, 'Method not allowed'),
-        };
+    $result = $statement->get_result();
+    $profile = $result->fetch_assoc() ?: null;
+
+    $statement->close();
+    $conn->close();
+    return $profile;
+
+    
+}
+function getMentorReviews(int $id): array {
+    if ($id <= 0) {
+        return [];
     }
 
-    if (preg_match('#^/profile/(student|mentor)/(\d+)$#', $path, $m)) {
-        $method === 'GET' or fail(405, 'Method not allowed');
-        readProfile($me, $m[1], (int)$m[2]);
-    }
+    $database = new DBConn();
+    $conn = $database->get_connection();
 
-    fail(404, 'Route not found');
-} catch (Throwable $e) {
-    error_log($e->getMessage());
-    fail(500, 'Server error');
+    $statement = $conn->prepare(
+        "SELECT r.reviews_id, r.rating, r.review_msg, r.created_at,
+                CONCAT_WS(' ', s.first_name, s.last_name) AS student_name
+         FROM reviews r
+         JOIN studentstb s ON s.student_id = r.student_id
+         WHERE r.mentor_id = ?
+         ORDER BY r.created_at DESC"
+    );
+    $statement->bind_param('i', $id);
+    $statement->execute();
+    $reviews = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+    $statement->close();
+    $conn->close();
+    return $reviews;
 }
 ?>

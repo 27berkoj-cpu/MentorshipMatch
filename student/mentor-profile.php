@@ -1,61 +1,28 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/profile.php';
+require_once __DIR__ . '/../database/field.php';
 
 DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
 $mentorId = isset($_GET['mentor_id']) ? (int) $_GET['mentor_id'] : null;
-
 $errors = "";
 $mentor = null;
-$mentorFields = [];
 $mentorReviews = [];
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-$database = new DBConn();
-$conn = $database->get_connection();
 
-if($mentorId === null || $mentorId < 1){
-    $errors = "Invalid mentor ID.";
-} else {
+if ($mentorId !== null && $mentorId > 0) {
+    $mentor = getProfileById($mentorId, 'mentor');
     try {
-        $query = $conn->prepare(
-            'SELECT first_name, last_name, email, current_career, picture_path, about_me
-             FROM mentorstb
-             WHERE mentor_id = ?'
-        );
-        $query->bind_param('i', $mentorId);
-        $query->execute();
-        $mentor = $query->get_result()->fetch_assoc();
-        $query->close();
-        $getMentorFields = $conn->prepare(
-            'SELECT f.field_name
-             FROM mentor_fields mf
-             JOIN fields f ON mf.field_id = f.field_id
-             WHERE mf.mentor_id = ?'
-        );
-        $getMentorFields->bind_param('i', $mentorId);
-        $getMentorFields->execute();
-        $mentorFields = $getMentorFields->get_result()->fetch_all(MYSQLI_ASSOC);
-        $getMentorFields->close();
-
-        $getMentorReviews = $conn->prepare(
-            'SELECT r.rating, r.comment, s.first_name AS student_first_name, s.last_name AS student_last_name
-             FROM reviews r
-             JOIN studentstb s ON r.student_id = s.student_id
-             WHERE r.mentor_id = ?'
-        );
-        $getMentorReviews->bind_param('i', $mentorId);
-        $getMentorReviews->execute();
-        $mentorReviews = $getMentorReviews->get_result()->fetch_all(MYSQLI_ASSOC);
-        $getMentorReviews->close();
-
-        if (!$mentor) {
-            $errors = "Mentor not found.";
-        }
-    } catch (mysqli_sql_exception $e) {
+        $mentorReviews = getMentorReviews($mentorId);
+    } catch (Throwable $e) {
         error_log($e->getMessage());
-        $errors = "An error occurred while fetching the mentor profile. Please try again later.";
+        $errors = 'Unable to load reviews right now.';
     }
+
 }
+
+
 ?>
 
 <!DOCTYPE html>
@@ -94,29 +61,35 @@ if($mentorId === null || $mentorId < 1){
                 <h3>Current Career</h3>
                 <p> <?php echo htmlspecialchars($mentor['current_career'] ?? '', ENT_QUOTES, 'UTF-8') ?> </p>
         </div>
-        <!-- If blah blah blah then insert: -->
         <br>
-        <div class="reviews">  
+        <div class="reviews">
             <h2>Reviews</h2>
-            <?php foreach ($mentorReviews as $review): ?>
-                <div class="review">
-                    <h3><?php echo htmlspecialchars($review['student_first_name'] ?? '') . ' ' . htmlspecialchars($review['student_last_name'] ?? '') ?> < </h3>
-                    <p><?php echo htmlspecialchars($review['comment'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
-                </div>
-            <?php endforeach; ?>
-        </div>
-        <br>
-                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
-                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
-            </div>
-            <div class="review">
-                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
-                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
-            </div>
-            <div class="review">
-                <h3>Jane Smith <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9734;</span> </h3>
-                <p>John was an amazing mentor! He really helped me understand the concepts I was struggling with and gave me great advice for my future career. Highly recommend!</p>
-            </div>
+            <?php if ($errors !== ''): ?>
+                <p role="alert"><?php echo htmlspecialchars($errors, ENT_QUOTES, 'UTF-8'); ?></p>
+            <?php elseif (!$mentorReviews): ?>
+                <p>No reviews yet.</p>
+            <?php else: ?>
+                <?php foreach ($mentorReviews as $review): ?>
+                    <div class="review">
+                        <h3>Student's Name: <?php echo htmlspecialchars($review['student_name'] ?? 'Student', ENT_QUOTES, 'UTF-8'); ?></h3>
+                        <?php
+                        $rating = max(0, min(5, (int) ($review['rating'] ?? 0)));
+                        ?>
+                        <div class="review-stars" role="img" aria-label="<?php echo $rating; ?> out of 5 stars">
+                            <?php for ($star = 1; $star <= 5; $star++): ?>
+                                <?php if ($star <= $rating): ?>
+                                    <span aria-hidden="true" class="star-filled">&#9733;</span>
+                                <?php else: ?>
+                                    <span aria-hidden="true" class="star-empty">&#9734;</span>
+                                <?php endif; ?>
+                            <?php endfor; ?>
+                        </div>
+                        <?php if (trim((string) ($review['review_msg'] ?? '')) !== ''): ?>
+                            <p><?php echo htmlspecialchars($review['review_msg'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
         <br>
         </section>

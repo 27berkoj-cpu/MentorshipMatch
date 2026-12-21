@@ -58,3 +58,15 @@
 .reviews h2 {
     text-align: center;
 }
+.review-stars {
+    display: inline-flex;
+    gap: 2px;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+.star-filled {
+    color: #f5b301;
+}
+.star-empty {
+    color: #8a8a8a;
+}
