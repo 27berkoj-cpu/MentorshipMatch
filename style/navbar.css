@@ -12,12 +12,14 @@
     border-bottom: 1px solid #e1eae5;
     background: rgba(255, 255, 255, 0.97);
     box-shadow: 0 3px 12px rgba(24, 53, 45, 0.045);
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 .site-brand {
     margin-top: 3px;
     flex-shrink: 0;
     color: #18352d;
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 21px;
     font-weight: 800;
     letter-spacing: -0.6px;
@@ -43,9 +45,10 @@
     justify-content: center;
     padding: 0 14px;
     border-radius: 7px;
-    color: #52675d;
-    font-size: 14px;
-    font-weight: 600;
+    color: #52675d !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
     text-decoration: none;
     white-space: nowrap;
     transition: color 160ms ease, background-color 160ms ease;

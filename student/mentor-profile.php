@@ -53,6 +53,7 @@ if ($mentorId !== null && $mentorId > 0) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><?php echo htmlspecialchars(($mentor['first_name'] ?? '') . ' ' . ($mentor['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?> Profile</title>
+                <link rel="stylesheet" href="../style/style.css">
                 <link rel="stylesheet" href="../style/dashboard.css">
                 <link rel="stylesheet" href="../style/navbar.css">
                 <link rel="stylesheet" href="../style/forms.css">  
