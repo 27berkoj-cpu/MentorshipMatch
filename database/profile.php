@@ -244,4 +244,48 @@ function getMentorReviews(int $id): array {
     $conn->close();
     return $reviews;
 }
+
+function updateProfile (int $id, string $role, array $changes){
+    $database = new DBConn();
+    $conn = $database -> get_connection();
+
+    if($role === 'student'){
+        $table = "studentstb";
+        $allowed = ['about_me'];
+    }elseif($role === 'mentor'){
+        $table = 'mentorstb';
+        $allowed = ['about_me','current_career'];
+    }else{
+        $conn->close();
+        return false;
+    }
+    $updates = [];
+
+    foreach($changes as $column => $value){
+        if(!in_array($column,$allowed,true)){
+            $conn-> close();
+            return false;
+        }
+    }
+    if(empty($updates)){
+        $conn->close();
+        return false;
+    }
+    $query = "UPDATE $table SET " . implode(', ', $updates) .
+    " WHERE " . ($role === 'student' ? "student_id" : "mentor_id") . " = ?";
+
+    $statement = $conn -> prepare($query);
+
+    $values = array_values($changes);
+    $values[] = $id;
+    //Get the amount of parameters that will be updated
+    $types = str_repeat('s',count($changes)).'i';
+    $statement->bind_param($types,...$values);
+    $statement -> execute();
+    $updatedProfile = $statement->affected_rows >= 0;
+    $statement->close();
+    $conn->close();
+    return $updatedProfile;
+
+}
 ?>

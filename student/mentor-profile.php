@@ -9,6 +9,8 @@ $mentorId = isset($_GET['mentor_id']) ? (int) $_GET['mentor_id'] : null;
 $errors = "";
 $mentor = null;
 $mentorReviews = [];
+$mentorFields = [];
+$fieldsError = "";
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 if ($mentorId !== null && $mentorId > 0) {
@@ -20,6 +22,26 @@ if ($mentorId !== null && $mentorId > 0) {
         $errors = 'Unable to load reviews right now.';
     }
 
+    try {
+        $db = (new DBConn())->get_connection();
+        $fieldsQuery = $db->prepare(
+            'SELECT f.field
+             FROM mentor_field mf
+             JOIN feilds f ON f.idfields = mf.mf_field
+             WHERE mf.mf_mentor = ?
+             ORDER BY f.field'
+        );
+        $fieldsQuery->bind_param('i', $mentorId);
+        $fieldsQuery->execute();
+        $fieldsResult = $fieldsQuery->get_result();
+        while ($field = $fieldsResult->fetch_assoc()) {
+            $mentorFields[] = $field['field'];
+        }
+        $fieldsQuery->close();
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        $fieldsError = 'Unable to load fields right now.';
+    }
 }
 
 
@@ -51,7 +73,7 @@ if ($mentorId !== null && $mentorId > 0) {
         <div class="profile-container">
             <img class="profile-picture" src="<?php echo htmlspecialchars($mentor['picture_path'] ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="Mentor profile picture"> 
             <div class="namedetails">
-            <h1><?php echo htmlspecialchars(($mentor['first_name'] ?? '') . ' ' . ($mentor['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h1>                <p> <?php echo htmlspecialchars($mentor['email'] ?? '', ENT_QUOTES, 'UTF-8') ?> </p>
+            <h1><?php echo htmlspecialchars(($mentor['first_name'] ?? '') . ' ' . ($mentor['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h1>                <p> My Email:<?php echo htmlspecialchars($mentor['email'] ?? '', ENT_QUOTES, 'UTF-8') ?> </p>
             </div>
             
         </div>
@@ -89,6 +111,20 @@ if ($mentorId !== null && $mentorId > 0) {
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+        <div class = "mentor-fields">
+            <h2>My Fields</h2>
+            <?php if ($fieldsError !== ''): ?>
+                <p role="alert"><?php echo htmlspecialchars($fieldsError, ENT_QUOTES, 'UTF-8'); ?></p>
+            <?php elseif (!$mentorFields): ?>
+                <p>No fields listed.</p>
+            <?php else: ?>
+                <ul class="mentor-field-list">
+                    <?php foreach ($mentorFields as $field): ?>
+                        <li><?php echo htmlspecialchars($field, ENT_QUOTES, 'UTF-8'); ?></li>
+                    <?php endforeach; ?>
+                </ul>
             <?php endif; ?>
         </div>
         <br>
