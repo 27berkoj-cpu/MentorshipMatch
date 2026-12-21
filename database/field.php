@@ -53,7 +53,7 @@
         $conn = $db_conn -> get_connection();
         $fields = [];
         if($role === 'mentor'){
-            $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.mentor_fields where mentor_id = ?;";
+            $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.mentor_fields where mf_mentor = ?;";
         }else if($role === 'student'){
             $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.student_fields where student_id = ?;";
         }else{
