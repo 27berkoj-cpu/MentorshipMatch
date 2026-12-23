@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ .'/../database/profile.php';
 DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
 
 $database = new DBConn();
@@ -13,7 +14,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Profile</title>
+        <title>Your Profile</title>
         <link rel="stylesheet" href="../style/dashboard.css">
         <link rel="stylesheet" href="../style/profile.css">
         <link rel="stylesheet" href="../style/navbar.css">

@@ -288,4 +288,46 @@ function updateProfile (int $id, string $role, array $changes){
     return $updatedProfile;
 
 }
+
+function updateProfileFields($id, $role,$fields){
+    $database = new DBConn();
+    $conn = $database->get_connection();
+
+    if($role === 'student'){
+        $table = 'student_fields';
+        $userCol = 'sf_student';
+        $fieldCol = 'sf_field';
+    }elseif($role === 'mentor'){
+        $table = 'mentor_field';
+        $userCol = 'mf_mentor';
+        $fieldCol = 'mf_field';
+    }else{
+        return false;
+    }
+
+    $query = "DELETE FROM $table WHERE $userCol = ?";
+    $stmt = $conn->prepare($query);
+    $stmt->bind_param("i", $id);
+
+    if (!$stmt->execute()) {
+        return false;
+    }
+
+    // Insert selected fields
+    $query = "INSERT INTO $table ($userCol, $fieldCol) VALUES (?, ?)";
+    $stmt = $conn->prepare($query);
+
+    foreach ($fields as $field_id) {
+        $stmt->bind_param("ii", $id, $fields);
+
+        if (!$stmt->execute()) {
+            return false;
+        }
+    }
+
+    return true;
+
+
+
+}
 ?>

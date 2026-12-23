@@ -78,7 +78,7 @@ function mentorBrowsingPictureUrl(?string $picturePath): string
         <title>Find Mentors</title>
         <link rel="stylesheet" href="../style/style.css">
         <link rel="stylesheet" href="../style/dashboard.css">
-        <link rel="stylesheet" href="../style/navbar.css">
+        <link rel="stylesheet" href="../style/navbar.css?v=2">
         <link rel="stylesheet" href="../style/forms.css">
         <link rel="stylesheet" href="../style/searchpage.css?v=2">
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
