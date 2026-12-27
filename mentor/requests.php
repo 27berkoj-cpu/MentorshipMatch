@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/email.php';
+require_once __DIR__ . '/../database/csrf.php';
 
 DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
 $database = new DBConn();
 $db = $database->get_connection();
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$mentorId = (int) $_SESSION['user']['id'];
 
 // Get the mentor's ID from the session in order to get their requests from the database.
 
@@ -16,6 +18,10 @@ $requests = [];
 $allowedStatuses = ['accepted', 'declined'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_validate($_POST['_csrf'] ?? null)) {
+        http_response_code(403);
+        $statusError = 'The security token was invalid. Please refresh and try again.';
+    } else {
     $requestId = filter_input(INPUT_POST, 'request_id', FILTER_VALIDATE_INT); //Make sure request_id is a valid integer
     $status = $_POST['status'] ?? ''; //Get status form the post data
 
@@ -97,6 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $statusError = 'The request could not be updated. Please try again later.';
         }
     }
+    }
 }
 
 try {
@@ -105,7 +112,7 @@ try {
     //links the session requests to the student details, filters by the mentors ID,
     //and orders the requests from newest to oldest.
     $query = $db->prepare(
-        'SELECT r.id, r.session_datetime AS datetime, r.duration,
+        'SELECT r.id, r.student_id, r.session_datetime AS datetime, r.duration,
                 r.session_type AS type, r.status,
                 CONCAT_WS(\' \', s.first_name, s.last_name) AS student
            FROM session_requests r
@@ -188,7 +195,11 @@ function formatDuration($minutes) {
                 <div class="grid-item">
 
                     <div class="request-card-header">
-                        <h3><?php echo htmlspecialchars($request['student'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                        <h3>
+                            <a href="../mentor/student-profile.php?student_id=<?php echo (int) $request['student_id']; ?>">
+                                <?php echo htmlspecialchars($request['student'], ENT_QUOTES, 'UTF-8'); ?>
+                            </a>
+                        </h3>
 
                         <?php $displayStatus = ucfirst(strtolower($request['status'])); ?>
                         <span class="request-status status-<?php echo htmlspecialchars(strtolower($displayStatus), ENT_QUOTES, 'UTF-8'); ?>">
@@ -216,7 +227,7 @@ function formatDuration($minutes) {
                             <strong>Type:</strong> <?php echo htmlspecialchars($request['type'], ENT_QUOTES, 'UTF-8'); ?>
                         </p>
                         <p>
-                            <a href="../mentor/student-profile.php?id=<?php echo (int) $request['student_id']; ?>">
+                            <a href="../mentor/student-profile.php?student_id=<?php echo (int) $request['student_id']; ?>">
                             View Student's Profile
                             </a>
                         </p>
@@ -225,6 +236,7 @@ function formatDuration($minutes) {
                     <?php if (strtolower($request['status']) === 'pending'): ?>
                         <!-- Decisions are available only while a request is pending. -->
                         <form class="request-actions" method="post" action="requests.php">
+                            <?php csrf_field(); ?>
                             <input type="hidden" name="request_id" value="<?php echo (int) $request['id']; ?>">
                             <?php foreach ($allowedStatuses as $status): ?>
                                 <button class="request-action" type="submit" name="status" value="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>">

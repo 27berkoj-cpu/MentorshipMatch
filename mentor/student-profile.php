@@ -8,7 +8,7 @@ require_once __DIR__ . '/../database/profile.php'; //Get the functions to grab a
 DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
 
 $studentId = filter_var( //Check if the student_id is set in the GET or POST request and validate it as an integer
-    $_SESSION['REQUEST_METHOD'] === 'POST'
+    $_SERVER['REQUEST_METHOD'] === 'POST'
     ? ($_POST['student_id'] ?? null)
     : ($_GET['student_id'] ?? null),
     FILTER_VALIDATE_INT
@@ -48,16 +48,10 @@ if(!$studentId || $studentId < 1){ //If statement is used to check if a student 
         <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
             <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
         </a>
-        <nav class="site-nav" aria-label="Mentor navigation">
-            <a href="mentor-homepage.php">Dashboard</a>
-            <a class="nav-cta" href="requests.php">Back to Requests</a>
-            <a href="view-reviews.php">Reviews</a>
-            <a href="mentor-report.php">Report</a>
-            <a href="profile.php">Profile</a>
-            <?php if (isset($_SESSION['user'])): ?>
-                <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
-            <?php endif; ?>
+        <nav class="site-nav" aria-label="Student navigation">
+                <a href="requests.php">&larr; Back to request</a>
         </nav>
+        </header>
     </header>
 </body>
 </html>

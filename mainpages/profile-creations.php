@@ -4,7 +4,7 @@
     require_once __DIR__. '/../database/field.php';
     require_once __DIR__. '/../database/sql.php';
     require_once __DIR__ . '/../database/optimized.php';
-    require_once __DIR__ . '/../database/account-email.php';
+    require_once __DIR__ . '/../database/email.php';
 
     $role = $_SESSION['role'] ?? '';
     $user_id = (int) ($_SESSION['user']['id'] ?? 0);

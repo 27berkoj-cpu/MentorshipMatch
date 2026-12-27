@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //Grab files in order to access the variable and session variables
+require_once __DIR__ . '/../database/csrf.php';
 
 DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
 
@@ -38,8 +39,11 @@ if (!$sessionId || $sessionId < 1) { //If statement is used to ensure a valid se
     }
 }
 
-// IMPORTANT: DO THIS: Add CSRF token generation and validation for an extra level of security.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
+    if (!csrf_validate($_POST['_csrf'] ?? null)) {
+        http_response_code(403);
+        $error = 'The security token was invalid. Please refresh and try again.';
+    } else {
     $mentorId = (int) $mentor['mentor_id'];
     $rating = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT);
     $comments = trim($_POST['comments'] ?? '');
@@ -100,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         
         
     }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -128,6 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         <main>
             <div class="review-shell">
                 <div class="review-heading">
+                    <?php csrf_field(); ?>
                     <h1>Tell us how your session was</h1>
                 </div>
 

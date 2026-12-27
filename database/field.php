@@ -15,7 +15,7 @@
         public function populate(int $field_id){
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
-            $sql = "SELECT * FROM `4237754_mentorshipmatch`.feilds where idfields = ?;"; //they needed an S at the end - (Josh 12/14)
+            $sql = "SELECT * FROM feilds WHERE idfields = ?;";
             $statement = $conn -> prepare($sql);
             if($statement === false){
                 die("Error preparing statement: " . $conn->error);
@@ -35,7 +35,7 @@
 
         public static function selectField(): array{
             $table_array = [];
-            $sqlSelect = "SELECT * FROM `4237754_mentorshipmatch`.feilds;";//they needed an S at the end - (Josh 12/14)
+            $sqlSelect = "SELECT * FROM feilds;";
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
             $result = SQL::sqlExec($sqlSelect, true);
@@ -54,21 +54,27 @@
         $conn = $db_conn -> get_connection();
         $fields = [];
         if($role === 'mentor'){
-            $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.mentor_fields where mf_mentor = ?;";
+            $sql = "SELECT mf_field AS field_id FROM mentor_field WHERE mf_mentor = ?;";
         }else if($role === 'student'){
-            $sql = "SELECT field_id FROM `4237754_mentorshipmatch`.student_fields where mf_student = ?;";
+            $sql = "SELECT sf_field AS field_id FROM student_fields WHERE sf_student = ?;";
         }else{
+            $conn->close();
             return [];
         }
         $statement = $conn -> prepare($sql);
         if($statement === false){
-            die("Error preparing statement: " . $conn->error);
+            $conn->close();
+            return [];
         }
         $statement -> bind_param("i", $id);
-        $statement -> execute();
+        if (!$statement->execute()) {
+            $statement->close();
+            $conn->close();
+            return [];
+        }
         $result = $statement -> get_result();
         while($row = $result -> fetch_assoc()){
-            array_push($fields, $row['field_id']);
+            array_push($fields, (int) $row['field_id']);
         }
         $statement -> close();
         $result -> free_result();

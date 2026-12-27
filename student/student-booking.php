@@ -5,6 +5,7 @@ require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/field.php';
 require_once __DIR__ . '/../database/email.php';
+require_once __DIR__ . '/../database/csrf.php';
 
 DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
 
@@ -61,6 +62,10 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
+    if (!csrf_validate($_POST['_csrf'] ?? null)) {
+        http_response_code(403);
+        $errors[] = 'The security token was invalid. Please refresh and try again.';
+    } else {
     // Read the submitted values; the mentor ID is validated against the loaded records below.
     $mentorId = trim($_POST['mentor_id'] ?? '');
     $sessionDate = trim($_POST['sessiondate'] ?? '');
@@ -168,6 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             );
         }
     }
+    }
 }
 ?>
 
@@ -202,6 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         </header>
 
         <form class="booking-form" method="POST" action="">
+            <?php csrf_field(); ?>
             <h1>Request a mentoring session</h1>
 
             <?php if ($mentorLoadError !== ''): ?>

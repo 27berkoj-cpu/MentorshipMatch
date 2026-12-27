@@ -58,11 +58,11 @@ try {
         </header>
 
         <main>
-            <h1>Your Reviews</h1>
+            <h1 style="color: black;">Your Reviews</h1>
             <?php if ($reviewsError !== ''): ?>
                 <p role="alert"><?php echo htmlspecialchars($reviewsError); ?></p>
             <?php elseif (!$reviews): ?>
-                <p>You do not have any reviews yet.</p>
+                <p style="color: black;">You do not have any reviews yet.</p>
             <?php else: ?>
                 <?php foreach ($reviews as $review): ?>
                     <article>

@@ -49,7 +49,7 @@ function jsonBody(): array {
 // Returns the table and column settings for a role.
 function schema(string $role): array {
     if ($role === 'student') {
-        $fields = ['first_name', 'last_name', 'aca_goal'];
+        $fields = ['first_name', 'last_name'];
         return [
             'table'    => '`4237754_mentorshipmatch`.`studentstb`',
             'pk'       => 'student_id',
@@ -58,7 +58,7 @@ function schema(string $role): array {
             'public'   => $fields,
         ];
     }
-    $fields = ['first_name', 'last_name', 'field', 'current_career'];
+    $fields = ['first_name', 'last_name', 'current_career'];
     return [
         'table'    => '`4237754_mentorshipmatch`.`mentorstb`',
         'pk'       => 'mentor_id',
@@ -237,8 +237,17 @@ function getMentorReviews(int $id): array {
          WHERE r.mentor_id = ?
          ORDER BY r.created_at DESC"
     );
+    if(!$statement){
+        $conn->close();
+        return[];
+    }
     $statement->bind_param('i', $id);
-    $statement->execute();
+
+    if(!$statement->execute()){
+        $statement->close();
+        $conn->close();
+        return[];
+    }
     $reviews = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
     $statement->close();
     $conn->close();
@@ -251,38 +260,46 @@ function updateProfile (int $id, string $role, array $changes){
 
     if($role === 'student'){
         $table = "studentstb";
+        $userCol = "student_id";
         $allowed = ['about_me'];
     }elseif($role === 'mentor'){
         $table = 'mentorstb';
+        $userCol = "mentor_id";
         $allowed = ['about_me','current_career'];
     }else{
         $conn->close();
         return false;
     }
     $updates = [];
+    $values = [];
 
     foreach($changes as $column => $value){
         if(!in_array($column,$allowed,true)){
             $conn-> close();
             return false;
         }
+        $updates[] = "$column = ?";
+        $values[] = $value;
     }
     if(empty($updates)){
         $conn->close();
         return false;
     }
     $query = "UPDATE $table SET " . implode(', ', $updates) .
-    " WHERE " . ($role === 'student' ? "student_id" : "mentor_id") . " = ?";
+    " WHERE  $userCol = ?";
 
     $statement = $conn -> prepare($query);
 
-    $values = array_values($changes);
-    $values[] = $id;
+    if(!$statement)
+    {
+        $conn->close();
+        return false;
+    }
     //Get the amount of parameters that will be updated
-    $types = str_repeat('s',count($changes)).'i';
-    $statement->bind_param($types,...$values);
-    $statement -> execute();
-    $updatedProfile = $statement->affected_rows >= 0;
+    $values[] = $id;
+    $amount = str_repeat('s', count($changes)) . 'i';
+    $statement->bind_param($amount, ...$values);
+    $updatedProfile = $statement->execute();
     $statement->close();
     $conn->close();
     return $updatedProfile;
@@ -292,6 +309,7 @@ function updateProfile (int $id, string $role, array $changes){
 function updateProfileFields($id, $role,$fields){
     $database = new DBConn();
     $conn = $database->get_connection();
+    
 
     if($role === 'student'){
         $table = 'student_fields';
@@ -302,32 +320,57 @@ function updateProfileFields($id, $role,$fields){
         $userCol = 'mf_mentor';
         $fieldCol = 'mf_field';
     }else{
+        $conn->close();
+        return false;
+    }
+    $conn->begin_transaction(); //This line is need to make sure the deletion and insert are on single operation
+    $query = "DELETE FROM $table WHERE $userCol = ?";
+    $stmt = $conn->prepare($query);
+
+    if(!$stmt){
+        $conn->rollback();
+        $conn->close();
         return false;
     }
 
-    $query = "DELETE FROM $table WHERE $userCol = ?";
-    $stmt = $conn->prepare($query);
     $stmt->bind_param("i", $id);
 
     if (!$stmt->execute()) {
+        $stmt -> close();
+        $conn -> rollback();
         return false;
     }
 
+    $stmt -> close();
+
     // Insert selected fields
-    $query = "INSERT INTO $table ($userCol, $fieldCol) VALUES (?, ?)";
-    $stmt = $conn->prepare($query);
+    if(!empty($fields))
+    {
+        $query = "INSERT INTO $table ($userCol, $fieldCol) VALUES (?, ?)";
+        $stmt = $conn->prepare($query);
 
-    foreach ($fields as $field_id) {
-        $stmt->bind_param("ii", $id, $fields);
-
-        if (!$stmt->execute()) {
+        if(!$stmt){
+            $conn->rollback();
+            $conn->close();
             return false;
         }
+
+        foreach ($fields as $field_id) {
+            $stmt->bind_param("ii", $id, $field_id);
+
+            if(!$stmt->execute()){
+                $stmt->close();
+                $conn->rollback();
+                $conn->close();
+                return false;
+            }
+        }
+
+        $stmt->close();
     }
 
+    $conn->commit(); //This line is needed to save the changes
+    $conn->close();
     return true;
-
-
-
 }
 ?>

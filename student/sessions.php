@@ -95,7 +95,6 @@ function formatDuration($minutes) {
         <?php if ($sessionsError !== ''): ?>
             <p class="request-error" role="alert"><?php echo htmlspecialchars($sessionsError); ?></p>
         <?php endif; ?>
-
         <div class="session-booked">
 
             <?php foreach ($sessions as $session): ?>
