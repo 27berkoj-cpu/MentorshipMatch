@@ -38,15 +38,17 @@
             $sqlSelect = "SELECT * FROM feilds;";
             $db_conn = new DBConn();
             $conn = $db_conn -> get_connection();
-            $result = SQL::sqlExec($sqlSelect, true);
+            $statement = $conn->prepare($sqlSelect);
+            $statement->execute();
+            $result = $statement->get_result();
             while($row = $result -> fetch_assoc()){
                 $career = new Field();
                 $career -> populate($row['idfields']);
                 array_push($table_array, $career);
             }
-            $conn -> close();
             $result -> free_result();
-            $sqlSelect = "";
+            $statement->close();
+            $conn -> close();
             return $table_array;
         }
         public function getAllFieldsById(int $id, string $role) :array { //This function takes in a user id and role (mentor or student) and returns an array of all their fields. If the role is not mentor or student, it returns an empty array.

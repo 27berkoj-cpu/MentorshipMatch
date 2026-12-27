@@ -89,12 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$errors) {
+            $db = null;
             try {
                 $db = (new DBConn())->get_connection();
                 $table = $role === 'student' ? 'studentstb' : 'mentorstb';
                 $idColumn = $role === 'student' ? 'student_id' : 'mentor_id';
 
-                if (!$errors) {
                     $db->begin_transaction();
 
                     if ($role === 'student') {
@@ -156,19 +156,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $db->close();
                     header('Location: profile.php?updated=1');
                     exit;
+                } catch (Throwable $e) {
+                    if ($db !== null) {
+                        try {
+                            $db->rollback();
+                        } catch (Throwable $rollbackError) {
+                            error_log($rollbackError->getMessage());
+                        }
+                        $db->close();
+                    }
+                    error_log($e->getMessage());
+                    $errors['save'] = 'Unable to save profile changes.';
                 }
-                $db->close();
-            } catch (Throwable $e) {
-                error_log($e->getMessage());
-                $errors['save'] = 'Unable to save profile changes.';
-            }
-        }
+        
 
         $profile['about_me'] = $aboutMe;
         if ($role === 'mentor') {
             $profile['current_career'] = $currentCareer;
         }
         $selectedFieldIds = $submittedFieldIds;
+        }
     }
 }
 
