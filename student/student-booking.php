@@ -186,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         <link rel="stylesheet" href="../style/style.css">
         <link rel="stylesheet" href="../style/dashboard.css">
         <link rel="stylesheet" href="../style/navbar.css">
-        <link rel="stylesheet" href="../style/forms.css?v=1">    
+        <link rel="stylesheet" href="../style/forms.css">    
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
     </head>
     <body>

@@ -104,7 +104,7 @@ if ($picturePath === '') {
         <?php if ($role === 'student'): ?>
             <section class="background">
                 <div class="box1">
-                    <img src="<?php echo htmlspecialchars($picturePath, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($fullName); ?> profile picture" style="max-width: 180px; border-radius: 8px;">
+                    <img class="profile-picture" src="<?php echo htmlspecialchars($picturePath, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($fullName); ?> profile picture">
                     <h1><?php echo htmlspecialchars($fullName); ?></h1>
                 </div>
             </section>

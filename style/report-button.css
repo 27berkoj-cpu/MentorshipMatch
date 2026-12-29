@@ -1,0 +1,19 @@
+.report-btn{
+    background-color: red;
+    color:white;
+    border:none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 10px 20px;
+
+}
+/* Button besomes dark red when hovered*/
+.report-btn hover{
+    background-color: #8B0000;
+}
+
+.report-btn:focus-visible {
+  outline: 3px solid #ef9a9a;
+  outline-offset: 2px;
+}

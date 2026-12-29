@@ -43,32 +43,6 @@ if ($db !== null) {
     }
 }
 
-function mentorBrowsingPictureUrl(?string $picturePath): string
-{
-    $picturePath = trim($picturePath ?? '');
-    $default = '../Images/DefaultProfilePics/DefaultAcc1.png';
-
-    if ($picturePath === '') {
-        return $default;
-    }
-    if (preg_match('/^(?:https?:)?\/\//i', $picturePath) === 1 || str_starts_with($picturePath, 'data:image/')) {
-        return $picturePath;
-    }
-    if (str_starts_with($picturePath, '/')) {
-        return $picturePath;
-    }
-    if (str_starts_with($picturePath, './Images/')) {
-        return '../' . substr($picturePath, 2);
-    }
-    if (str_starts_with($picturePath, '../')) {
-        return $picturePath;
-    }
-    if (str_starts_with($picturePath, 'Images/')) {
-        return '../' . $picturePath;
-    }
-
-    return $picturePath;
-}
 
 ?><!DOCTYPE html>
 <html lang="en">
@@ -78,9 +52,9 @@ function mentorBrowsingPictureUrl(?string $picturePath): string
         <title>Find Mentors</title>
         <link rel="stylesheet" href="../style/style.css">
         <link rel="stylesheet" href="../style/dashboard.css">
-        <link rel="stylesheet" href="../style/navbar.css?v=2">
+        <link rel="stylesheet" href="../style/navbar.css">
         <link rel="stylesheet" href="../style/forms.css">
-        <link rel="stylesheet" href="../style/searchpage.css?v=2">
+        <link rel="stylesheet" href="../style/searchpage.css">
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
     </head>
     <body>
@@ -114,7 +88,7 @@ function mentorBrowsingPictureUrl(?string $picturePath): string
                     <?php
                     $mentorName = trim($mentor['first_name'] . ' ' . $mentor['last_name']);
                     $currentCareer = trim($mentor['current_career'] ?? '');
-                    $pictureUrl = mentorBrowsingPictureUrl($mentor['picture_path'] ?? null);
+                    $pictureUrl = ($mentor['picture_path'] ?? null);
                     ?>
                     <div class="entry">
                         <img class="mentor-photo" src="<?= htmlspecialchars($pictureUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($mentorName ?: 'Mentor', ENT_QUOTES, 'UTF-8') ?> profile picture" onerror="this.onerror=null;this.src='../Images/DefaultProfilePics/DefaultAcc1.png';">

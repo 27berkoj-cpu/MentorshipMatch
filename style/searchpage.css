@@ -107,16 +107,6 @@
     font-weight: 700;
 }
 
-.mentor-photo {
-    display: block;
-    width: 130px;
-    height: 130px;
-    margin: 0 auto 12px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #fff;
-}
-
 body {
     background-color: #fff;
     margin: 0;

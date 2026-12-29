@@ -31,6 +31,16 @@ body {
     /* Set the text and background colors and use a sans-serif font. */
 }
 
+img.profile-picture,
+img.mentor-photo,
+img#photo,
+img[alt*="profile picture" i] {
+    width: 130px !important;
+    height: 130px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+}
+
 /* Add spacing and colors specific to the home page. */
 
 footer {

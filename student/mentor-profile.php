@@ -55,9 +55,10 @@ if ($mentorId !== null && $mentorId > 0) {
         <title><?php echo htmlspecialchars(($mentor['first_name'] ?? '') . ' ' . ($mentor['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>'s Profile</title>
                 <link rel="stylesheet" href="../style/style.css">
                 <link rel="stylesheet" href="../style/dashboard.css">
-                <link rel="stylesheet" href="../style/navbar.css?v=2">
+                <link rel="stylesheet" href="../style/navbar.css">
                 <link rel="stylesheet" href="../style/forms.css">  
-                <link rel="stylesheet" href="../style/ment-profile.css">    
+                <link rel="stylesheet" href="../style/ment-profile.css">
+                <link rel="stylesheet" href="../style/report-button.css">
                 <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
         </head>
     <body>
@@ -129,6 +130,9 @@ if ($mentorId !== null && $mentorId > 0) {
             <?php endif; ?>
         </div>
         <br>
+        <a href="../web app features/report.php $studentId ?>&role=<?= 'mentor' ?>">
+        <button type="button">Report Mentor</button>
+        </a> 
         </section>
 
         <footer class="home-footer">

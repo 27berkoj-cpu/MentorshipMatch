@@ -29,13 +29,6 @@ form{
     text-align: center;
 }
 
-#photo{
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
 h2{
     width: 100%;
     margin: 0;
