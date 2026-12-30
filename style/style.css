@@ -1,16 +1,14 @@
 footer {
-    background-color: #222;
+    background-color: #8bb681;
     color: black;
     text-align: center;
     padding: 20px;
-    margin-top: 5px;
-    font-size: 18px;
+    margin-top: 40px;
+    font-size: 14px;
+}
 
-    p {
-        margin: 5px 0;
-        /* Add spacing between footer paragraphs. */
-    }
-    /* Style the footer with spacing, color, and readable text. */
+footer p {
+    margin: 5px 0;
 }
 
 .footer-image {
@@ -39,26 +37,6 @@ img[alt*="profile picture" i] {
     height: 130px !important;
     border-radius: 50% !important;
     object-fit: cover !important;
-}
-
-/* Add spacing and colors specific to the home page. */
-
-footer {
-    background-color: #222;
-    color: black;
-    text-align: center;
-    padding: 20px;
-    margin-top: 40px;
-    font-size: 14px;
-}
-
-footer p {
-    margin: 5px 0;
-}
-
-footer {
-    /* Change this color to adjust the footer background */
-    background-color: #8bb681;
 }
 
 .home-footer {
