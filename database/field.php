@@ -1,4 +1,5 @@
 <?php
+    //This file is basically a functions for the fields
     require_once __DIR__. '/server.php';
     require_once __DIR__. '/sql.php';
     class Field{

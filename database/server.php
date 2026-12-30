@@ -1,5 +1,5 @@
 <?php
-
+//This file is what we used to connect the to the database and have functions for page redirection
 class DBConn
 {
 
@@ -11,6 +11,8 @@ class DBConn
     // private $dbname = '4237754_mentorshipmatch';
     // private $port = 3306;
 
+
+    //Creds needed to connection to the database 
     private $host = 'localhost';
     private $user = 'root';
     private $pass = 'password';
@@ -37,7 +39,7 @@ class DBConn
     {
         $this->conn->close();
     }
-
+    //Function to check if the user is a studnet and redirect them to login if not (used for student pages)
     public static function check_ifstudent()
     {
         if (
@@ -49,6 +51,7 @@ class DBConn
             exit;
         }
     }
+    //Function to check if the user is a mentor and redirect them to login if not (used for mentor pages)
     public static function check_ifmentor()
     {
         if (
@@ -60,6 +63,7 @@ class DBConn
             exit;
         }
     }
+    //Function to check if the user is a admin and redirect them to login if not (used for admin pages)
     public static function check_ifadmin()
     {
         if (

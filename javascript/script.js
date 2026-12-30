@@ -1,3 +1,4 @@
+// Adds an entrance effect to the home page when animation is allowed.
 function HomepageAnimation() {
     const homePage = document.querySelector('.home-page');
     const animatedExcuted = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,8 +16,10 @@ function HomepageAnimation() {
     });
 }
 
+// Run the home-page animation setup when this script loads.
 HomepageAnimation();
 
+// Adds an entrance effect to the main non-home pages when animation is allowed.
 function OtherMainPagesAnimation(){ 
     const mainPage = document.querySelector('.about-page, .contact-page, .container');
     const animatedExcuted = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,4 +37,5 @@ function OtherMainPagesAnimation(){
     });
 }
 
+// Run the non-home-page animation setup when this script loads.
 OtherMainPagesAnimation();

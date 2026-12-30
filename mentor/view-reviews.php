@@ -1,4 +1,5 @@
 <?php
+// Load session and database configuration.
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
@@ -9,6 +10,7 @@ $mentorId = (int) $_SESSION['user']['id'];
 $reviews = [];
 $reviewsError = '';
 
+// Load reviews submitted for the signed-in mentor.
 try {
     $query = $conn->prepare(
         'SELECT r.reviews_id, r.rating, r.review_msg, r.created_at,
@@ -41,6 +43,7 @@ try {
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
     </head>
     <body>
+        <!-- Mentor navigation -->
         <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
@@ -57,6 +60,7 @@ try {
             </nav>
         </header>
 
+        <!-- Mentor review list -->
         <main>
             <h1 style="color: black;">Your Reviews</h1>
             <?php if ($reviewsError !== ''): ?>
@@ -77,6 +81,7 @@ try {
             <?php endif; ?>
         </main>
 
+        <!-- Page footer -->
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>

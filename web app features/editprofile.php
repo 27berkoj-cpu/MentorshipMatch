@@ -24,8 +24,9 @@ if (!$profile) {
 }
 
 $field_array = Field::selectField();
-$getFields = new Field();
-$selectedFieldIds = array_map('intval', $getFields->getAllFieldsById($userId, $role));
+$selectedFieldIds = is_array($_SESSION['user']['fields'] ?? null)
+    ? array_values(array_unique(array_map('intval', $_SESSION['user']['fields'])))
+    : [];
 $errors = [];
 $statusMessage = '';
 
@@ -154,6 +155,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $db->commit();
                     $db->close();
+
+                    $_SESSION['user']['about-me'] = $aboutMe;
+                    $_SESSION['user']['picture-path'] = $picturePath;
+                    $_SESSION['user']['fields'] = array_values($submittedFieldIds);
+                    if ($role === 'mentor') {
+                        $_SESSION['user']['current_career'] = $currentCareer;
+                    }
+
                     header('Location: profile.php?updated=1');
                     exit;
                 } catch (Throwable $e) {

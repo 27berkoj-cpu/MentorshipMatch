@@ -221,7 +221,7 @@ function getProfileById(int $id, string $role){
 
     
 }
-function getMentorReviews(int $id): array {
+function getMentorReviews(int $id): array { //This function takes the mentor id and run a query to get all their reviews 
     if ($id <= 0) {
         return [];
     }
@@ -254,7 +254,7 @@ function getMentorReviews(int $id): array {
     return $reviews;
 }
 
-function updateProfile (int $id, string $role, array $changes){
+function updateProfile (int $id, string $role, array $changes){ //This function take the user and the changes in a array and updates the database to the new info from editprofile.php
     $database = new DBConn();
     $conn = $database -> get_connection();
 
@@ -306,7 +306,7 @@ function updateProfile (int $id, string $role, array $changes){
 
 }
 
-function updateProfileFields($id, $role,$fields){
+function updateProfileFields($id, $role,$fields){ //This function updates the profile fields based on the info givenn=
     $database = new DBConn();
     $conn = $database->get_connection();
     

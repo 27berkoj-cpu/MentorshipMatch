@@ -1,4 +1,5 @@
 <?php
+// Load application configuration and security helpers.
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/email.php';
@@ -17,6 +18,7 @@ $requestLoadError = '';
 $requests = [];
 $allowedStatuses = ['accepted', 'declined'];
 
+// Validate and process a mentor's request decision.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_validate($_POST['_csrf'] ?? null)) {
         http_response_code(403);
@@ -32,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || !is_string($status)
         || !in_array($status, $allowedStatuses, true) //check if the status is a valid string and is one of the allowed statuses
     ) {
-        //http_response_code(400);
+        http_response_code(400);
         $statusError = 'Unable to update the request. Please refresh the page and try again.'; //if any of the above checks fail, we set an error message to be displayed to the user as an default
     } else {
         try {
@@ -106,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Load requests assigned to the signed-in mentor.
 try {
     // Load only requests assigned to the signed-in mentor.
     //Gets the session request info, puts the students last name together,
@@ -131,6 +134,7 @@ try {
     $requestLoadError = 'Unable to load session requests right now. Please try again later.';
 }
 
+// Format request details for display.
 function formatDate($date) {
     return date('F j, Y', strtotime($date));
 }
@@ -166,6 +170,7 @@ function formatDuration($minutes) {
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
     </head>
     <body class="request-page">
+        <!-- Mentor navigation -->
         <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
@@ -182,6 +187,7 @@ function formatDuration($minutes) {
             </nav>
         </header>
 
+        <!-- Request list and status messages -->
         <main class="request-box">
             <h1 class="page-title">Your Requests</h1>
             <?php if ($statusError !== ''): ?>
@@ -256,7 +262,7 @@ function formatDuration($minutes) {
             
         </main>
 
-
+        <!-- Page footer -->
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>

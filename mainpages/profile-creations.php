@@ -100,6 +100,9 @@
         }
 
         if ($upload_error === null) {
+            $_SESSION['user']['about-me'] = $about;
+            $_SESSION['user']['picture-path'] = $picture_path;
+            $_SESSION['user']['fields'] = array_values(array_unique(array_map('intval', $interests)));
            
             $query = $conn->prepare(
                 "SELECT f.field

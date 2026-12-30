@@ -1,10 +1,12 @@
 <?php
+// Load session, database, and field helpers.
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/field.php';
 
 DBConn::check_ifmentor();
 
+// Get the selected student ID from the request.
 $studentId = filter_var(
     $_SERVER['REQUEST_METHOD'] === 'POST'
         ? ($_POST['student_id'] ?? null)
@@ -16,6 +18,7 @@ $student = null;
 $studentFields = [];
 $error = '';
 
+// Only allow a mentor to view a student who has requested a session with them.
 if ($studentId === false || $studentId === null || $studentId < 1) {
     $error = 'Please choose a student to view their profile.';
 } else {
@@ -38,6 +41,7 @@ if ($studentId === false || $studentId === null || $studentId < 1) {
         if (!$hasRequest) {
             $error = 'THis student has not requested a session with you.';
         } else {
+            // Load the student's profile and selected fields.
             $getStudent = $conn->prepare(
                 'SELECT student_id, first_name, last_name, email, about_me, picture_path
                    FROM studentstb
@@ -98,6 +102,7 @@ $picturePath = trim((string) ($student['picture_path'] ?? ''));
     <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
 </head>
 <body>
+    <!-- Mentor navigation -->
     <header class="site-header">
         <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
             <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
@@ -107,6 +112,7 @@ $picturePath = trim((string) ($student['picture_path'] ?? ''));
         </nav>
     </header>
 
+    <!-- Student profile details or error message -->
     <main class="profile-page">
         <?php if ($error !== ''): ?>
             <div class="profiledetails">
@@ -154,6 +160,7 @@ $picturePath = trim((string) ($student['picture_path'] ?? ''));
         <?php endif; ?>
     </main>
 
+    <!-- Page footer -->
     <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>

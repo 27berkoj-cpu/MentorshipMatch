@@ -1,7 +1,10 @@
 <?php
+// Load database access and session configuration.
 require_once __DIR__ . '/../database/server.php';
-require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/session.php'; //
 DBConn::check_ifmentor(); // Check if the user is a mentor, if not redirect to login page
+
+// Create a database connection for dashboard data.
 $database = new DBConn();
 $conn = $database->get_connection();
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -21,6 +24,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">  
     </head>
     <body>
+        <!-- Mentor navigation -->
         <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
@@ -36,6 +40,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
                 <?php endif; ?>
             </nav>
         </header>
+        <!-- Page footer -->
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html">
             <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
