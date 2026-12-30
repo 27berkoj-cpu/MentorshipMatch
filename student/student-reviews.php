@@ -57,22 +57,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             $noDuplicates = $conn->prepare(
                 'SELECT reviews_id
                    FROM reviews
-                  WHERE student_id = ? AND mentor_id = ?
+                  WHERE session_id = ?
                   LIMIT 1'
             );
-            $noDuplicates->bind_param('ii', $studentId, $mentorId);
+            $noDuplicates->bind_param('i', $sessionId);
             $noDuplicates->execute();
             $duplicate = $noDuplicates->get_result()->fetch_assoc();
             $noDuplicates->close();
 
             if ($duplicate) {
-                $error = 'You have already submitted a review for this mentor.';
+                $error = 'You have already submitted a review for this session.';
             } else {
                 $insert = $conn->prepare(
-                    'INSERT INTO reviews (student_id, mentor_id, rating, review_msg)
-                     VALUES (?, ?, ?, ?)'
+                    'INSERT INTO reviews (student_id, mentor_id, session_id, rating, review_msg)
+                     VALUES (?, ?, ?, ?, ?)'
                 );
-                $insert->bind_param('iiis', $studentId, $mentorId, $rating, $comments);
+                $insert->bind_param('iiiis', $studentId, $mentorId, $sessionId, $rating, $comments);
                 $insert->execute();
                 $insert->close();
 
