@@ -68,7 +68,7 @@ if ($db !== null) {
                 <a href="student-booking.php">Book a session</a>
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
-                <a href="profile.php">Profile</a>
+                <a href="../web%20app%20features/profile.php">Profile</a>
                 <?php if (isset($_SESSION['user'])): ?>
                     <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
                 <?php endif; ?>
@@ -115,4 +115,4 @@ if ($db !== null) {
 
 <!-- student/mentors.html will allow students to browse available mentors. 
  It should include a search bar, filters, mentor cards, areas of expertise, career fields, and possibly availability. 
- This is important because the scenario specifically requires students to be able to browse and request mentors. -->
+ This is important because the scenario specifically requires students to be able to browse and request mentors. -->9

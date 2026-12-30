@@ -1,5 +1,6 @@
 <?php
 
+// Load session, database, profile, field, CSRF, and image helpers.
 require_once __DIR__ . '/database/session.php';
 require_once __DIR__ . '/database/server.php';
 require_once __DIR__ . '/database/profile.php';
@@ -10,6 +11,7 @@ require_once __DIR__ . '/database/optimized.php';
 $role = $_SESSION['user']['role'] ?? $_SESSION['role'] ?? '';
 $userId = (int) ($_SESSION['user']['id'] ?? 0);
 
+// Require a signed-in student or mentor.
 if (!in_array($role, ['student', 'mentor'], true) || $userId <= 0) {
     header('Location: mainpages/login.html');
     exit;
@@ -30,6 +32,7 @@ $selectedFieldIds = is_array($_SESSION['user']['fields'] ?? null)
 $errors = [];
 $statusMessage = '';
 
+// Validate profile updates submitted by the user.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_validate($_POST['_csrf'] ?? null)) {
         $errors['csrf'] = 'Your session has expired. Please try again.';
@@ -203,6 +206,7 @@ if ($pictureUrl === '') {
     <script src="javascript/profile-creation.js" defer></script>
 </head>
 <body>
+    <!-- Profile edit form -->
     <h1 style="text-align: center;">Edit Profile</h1>
 
     <?php if (isset($_GET['updated'])) { ?>

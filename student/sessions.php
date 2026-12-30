@@ -1,4 +1,5 @@
 <?php
+// Load session and database configuration.
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 
@@ -11,6 +12,7 @@ $sessions = [];
 $sessionsError = '';
 $studentId = (int) $_SESSION['user']['id'];
 
+// Load the signed-in student's session requests.
 try {
     $query = $db->prepare(
         'SELECT CONCAT_WS(\' \', m.first_name, m.last_name) AS mentor,
@@ -71,6 +73,7 @@ function formatDuration($minutes) {
         <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
     </head>
     <body>
+        <!-- Student nav bar -->
         <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
@@ -81,13 +84,14 @@ function formatDuration($minutes) {
                 <a href="student-booking.php">Book a session</a>
                 <a class="is-current" href="sessions.php" aria-current="page">Sessions</a>
                 <a href="students-report.php">Report</a>
-                <a href="profile.php">Profile</a>
+                <a href="../web%20app%20features/profile.php">Profile</a>
                 <?php if (isset($_SESSION['user'])): ?>
                     <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
                 <?php endif; ?>
             </nav>
         </header>
        
+    <!-- Student session list -->
     <main class="sessions-box">
 
         <h1 class="session-title">Your Sessions</h1>
@@ -152,6 +156,7 @@ function formatDuration($minutes) {
 
 
 
+        <!-- Page footer -->
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>

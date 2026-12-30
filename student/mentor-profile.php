@@ -1,4 +1,5 @@
 <?php
+// Load session, database, profile, and field helpers.
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/profile.php';
@@ -13,6 +14,7 @@ $mentorFields = [];
 $fieldsError = "";
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+// Load the selected mentor's profile, reviews, and fields.
 if ($mentorId !== null && $mentorId > 0) {
     $mentor = getProfileById($mentorId, 'mentor');
     try {
@@ -62,6 +64,7 @@ if ($mentorId !== null && $mentorId > 0) {
                 <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
         </head>
     <body>
+            <!-- Student nav bar -->
         <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
                 <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
@@ -70,6 +73,7 @@ if ($mentorId !== null && $mentorId > 0) {
                 <a href="browsing-system.php">&larr; Back to mentors browsing</a>
             </nav>
         </header>
+        <!-- Mentor profile details -->
         <section class="profile-page">
 
         <div class="profile-container">
@@ -135,6 +139,7 @@ if ($mentorId !== null && $mentorId > 0) {
         </a> 
         </section>
 
+        <!-- Page footer -->
         <footer class="home-footer">
         <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>

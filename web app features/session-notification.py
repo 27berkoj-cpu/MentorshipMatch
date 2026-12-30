@@ -17,9 +17,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 
-
-        
-subject = "MentorshipMatch: Session Booking Confirmation" #set the subject line for the email
+# Subject used for student booking confirmation emails.
+subject = "MentorshipMatch: Session Booking Confirmation"
 
 
 def send_email(msg):
@@ -61,6 +60,7 @@ def send_email(msg):
         server.send_message(msg)
 
 
+# Send a booking confirmation email to a student.
 def automated_email( #All the parameters from the php file that is needed to send the email are passed to this function.
     recipientEmail,
     studentName,
@@ -113,7 +113,7 @@ The MentorshipMatch Team""".format( #Order of the variables in the format string
     msg.attach(MIMEText(body, 'plain'))
     send_email(msg)
 
-#This email is for the mentor to notify them that a student has requested a session with them. It includes the student's name, email, session details, and a link to respond to the request.
+# Notify a mentor that a student requested a session.
 def mentor_booking_notification( 
     recipientEmail,
     mentorName,
@@ -162,7 +162,7 @@ The MentorshipMatch Team""".format(
     msg.attach(MIMEText(body, 'plain'))
     send_email(msg)
 
-#This email is for the student to notify them that their session request has been accepted by the mentor. It includes the mentor's name, session details, and a confirmation message.
+# Notify a student that their session request was accepted.
 def session_accepted_notification(
     recipientEmail,
     studentName,
@@ -203,9 +203,7 @@ The MentorshipMatch Team""".format(
     msg.attach(MIMEText(body, 'plain'))
     send_email(msg)
 
-# This code allows the script to be run from the command line with different arguments to send different types of emails. 
-#It checks the number of arguments and calls the appropriate function based on the provided flags.
-#This way this single file can handle sending different types of email notifications based on the context in which it is called.
+# Dispatch the appropriate email based on command-line arguments.
 if __name__ == '__main__':
 
     if len(sys.argv) == 9 and sys.argv[1] == '--session-accepted':

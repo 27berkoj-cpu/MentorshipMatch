@@ -14,9 +14,11 @@ import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
+# Subject used for account creation confirmation emails.
 subject = "Hello from MentorshipMatch: Account Creation Confirmation"
 
 
+# Build and send the account confirmation email.
 def automated_email(
     recipientEmail, # Get recipient, name, role, career goals, current career, and fields.
     userName,
@@ -25,6 +27,7 @@ def automated_email(
     currentCareer,
     careerField,
 ):
+    # Include profile details that apply to the user's role.
     profile_details = []
     if role == "student":
         if careerGoals.strip():
@@ -37,6 +40,7 @@ def automated_email(
     else:
         raise ValueError("Role must be student or mentor.")
 
+    # Read SMTP settings from the server environment.
     sender_email = os.getenv("MENTORSHIPMATCH_SMTP_USERNAME")
     sender_password = os.getenv("MENTORSHIPMATCH_SMTP_PASSWORD")
     smtp_host = os.getenv("MENTORSHIPMATCH_SMTP_HOST", "smtp.gmail.com")
@@ -53,6 +57,7 @@ def automated_email(
     default_port = "465" if smtp_security == "ssl" else "587"
     smtp_port = int(os.getenv("MENTORSHIPMATCH_SMTP_PORT", default_port))
 
+    # Build the email headers and role-specific message body.
     msg = MIMEMultipart()
     msg['From'] = sender_email
     msg['To'] = recipientEmail
@@ -87,6 +92,7 @@ def automated_email(
     else:
         connection = smtplib.SMTP(smtp_host, smtp_port, timeout=20)
 
+    # Authenticate and send through the configured SMTP server.
     with connection as server:
         if smtp_security == "starttls":
             server.starttls(context=ssl_context)
@@ -99,6 +105,7 @@ def automated_email(
         server.send_message(msg)
         print("Account creation email accepted by the SMTP server.")
 
+# Handle command-line account creation email requests.
 if __name__ == '__main__':
     if len(sys.argv) != 7:
         print(

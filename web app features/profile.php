@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/database/session.php';
-require_once __DIR__ . '/database/server.php';
-require_once __DIR__ . '/database/profile.php';
-require_once __DIR__ . '/database/field.php';
+require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/profile.php';
+require_once __DIR__ . '/../database/field.php';
 
 $role = $_SESSION['user']['role'] ?? $_SESSION['role'] ?? '';
 $userId = (int) ($_SESSION['user']['id'] ?? 0);

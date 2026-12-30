@@ -1,5 +1,6 @@
 <?php
 
+// Search options shown in the mentor browsing search form.
 const SEARCH_FIELDS_BROWSING_SYSTEM = [
     'all' => 'Search by everything',
     'name' => 'Search by name',
@@ -7,6 +8,7 @@ const SEARCH_FIELDS_BROWSING_SYSTEM = [
     'email' => 'Search by email',
 ];
 
+// Map a selected search field to the matching database column.
 function findSearchParameter(string $field): ?string
 {
     return match ($field) {
@@ -17,6 +19,7 @@ function findSearchParameter(string $field): ?string
     };
 }
 
+// Find mentors matching the search text and selected field.
 function findMentorsForBrowsing(mysqli $db, string $searchQuery, string $field = 'all'): array
 {
     $sql = 'SELECT mentor_id AS id, first_name, last_name, current_career, picture_path
@@ -54,6 +57,7 @@ function findMentorsForBrowsing(mysqli $db, string $searchQuery, string $field =
     return $mentors;
 }
 
+// Render the mentor browsing search form.
 function SearchbarMentorBrowsing(string $searchQuery, string $field = 'all'): void
 {
     ?>

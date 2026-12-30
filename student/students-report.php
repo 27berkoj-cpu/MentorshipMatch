@@ -30,7 +30,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
             <a href="student-booking.php">Book a session</a>
             <a href="sessions.php">Sessions</a>
             <a class="is-current" href="students-report.php" aria-current="page">Report</a>
-            <a href="profile.php">Profile</a>
+            <a href="../web%20app%20features/profile.php">Profile</a>
             <?php if (isset($_SESSION['user'])): ?>
                 <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
             <?php endif; ?>
