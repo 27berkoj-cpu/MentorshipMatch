@@ -1,5 +1,14 @@
 
 <?php
+function thumbnailProfileUrl(string $picturePath): string
+{
+    if ($picturePath === '') {
+        return '';
+    }
+
+    return str_replace('/optimized/', '/thumbnails/', $picturePath);
+}
+
 // Creates optimized profile and thumbnail WebP files from an uploaded image.
 function optimizeProfileImage($file, $userId, $role) {
 

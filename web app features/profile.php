@@ -3,6 +3,7 @@ require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/profile.php';
 require_once __DIR__ . '/../database/field.php';
+require_once __DIR__ . '/../database/optimized.php';
 
 $role = $_SESSION['user']['role'] ?? $_SESSION['role'] ?? '';
 $userId = (int) ($_SESSION['user']['id'] ?? 0);
@@ -52,7 +53,7 @@ $fullName = trim(
     (($profile['first_name'] ?? $_SESSION['user']['first_name'] ?? '') . ' ' .
      ($profile['last_name'] ?? $_SESSION['user']['last_name'] ?? ''))
 );
-$picturePath = trim((string) ($profile['picture_path'] ?? ''));
+$picturePath = thumbnailProfileUrl(trim((string) ($profile['picture_path'] ?? '')));
 if ($picturePath === '') {
     $picturePath = 'Images/DefaultProfilePics/DefaultAcc1.png';
 } elseif (str_starts_with($picturePath, '../')) {

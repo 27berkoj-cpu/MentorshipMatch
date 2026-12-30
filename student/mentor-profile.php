@@ -4,6 +4,7 @@ require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/profile.php';
 require_once __DIR__ . '/../database/field.php';
+require_once __DIR__ . '/../database/optimized.php';
 
 DBConn::check_ifstudent(); // Check if the user is a student, if not redirect to login page
 $mentorId = isset($_GET['mentor_id']) ? (int) $_GET['mentor_id'] : null;
@@ -77,7 +78,7 @@ if ($mentorId !== null && $mentorId > 0) {
         <section class="profile-page">
 
         <div class="profile-container">
-            <img class="profile-picture" src="<?php echo htmlspecialchars($mentor['picture_path'] ?? '', ENT_QUOTES, 'UTF-8') ?>" alt="Mentor profile picture"> 
+            <img class="profile-picture" src="<?php echo htmlspecialchars(thumbnailProfileUrl((string) ($mentor['picture_path'] ?? '')), ENT_QUOTES, 'UTF-8') ?>" alt="Mentor profile picture"> 
             <div class="namedetails">
             <h1><?php echo htmlspecialchars(($mentor['first_name'] ?? '') . ' ' . ($mentor['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h1>                <p> My Email:<?php echo htmlspecialchars($mentor['email'] ?? '', ENT_QUOTES, 'UTF-8') ?> </p>
             </div>

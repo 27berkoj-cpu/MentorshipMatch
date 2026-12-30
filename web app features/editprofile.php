@@ -191,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pictureUrl = trim((string) ($profile['picture_path'] ?? ''));
+$pictureUrl = thumbnailProfileUrl(trim((string) ($profile['picture_path'] ?? '')));
 if ($pictureUrl === '') {
     $pictureUrl = 'Images/user.png';
 }

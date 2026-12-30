@@ -2,6 +2,7 @@
 
 require_once __DIR__. '/../database/session.php';
 require_once __DIR__ . '/../database/server.php'; //grab the files need to access database and the session
+require_once __DIR__ . '/../database/optimized.php';
 
 if (
     empty($_SESSION['user'])
@@ -88,7 +89,7 @@ if ($db !== null) {
                     <?php
                     $mentorName = trim($mentor['first_name'] . ' ' . $mentor['last_name']);
                     $currentCareer = trim($mentor['current_career'] ?? '');
-                    $pictureUrl = ($mentor['picture_path'] ?? null);
+                    $pictureUrl = thumbnailProfileUrl((string) ($mentor['picture_path'] ?? ''));
                     ?>
                     <div class="entry">
                         <img class="mentor-photo" src="<?= htmlspecialchars($pictureUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($mentorName ?: 'Mentor', ENT_QUOTES, 'UTF-8') ?> profile picture" onerror="this.onerror=null;this.src='../Images/DefaultProfilePics/DefaultAcc1.png';">

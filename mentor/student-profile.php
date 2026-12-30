@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/server.php';
 require_once __DIR__ . '/../database/field.php';
+require_once __DIR__ . '/../database/optimized.php';
 
 DBConn::check_ifmentor();
 
@@ -84,7 +85,7 @@ if ($studentId === false || $studentId === null || $studentId < 1) {
 }
 
 $studentName = trim((($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')));
-$picturePath = trim((string) ($student['picture_path'] ?? ''));
+$picturePath = thumbnailProfileUrl(trim((string) ($student['picture_path'] ?? '')));
 ?>
 
 <!DOCTYPE html>
