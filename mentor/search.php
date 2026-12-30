@@ -19,12 +19,12 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     <link rel="stylesheet" href="../style/navbar.css">
     <link rel="stylesheet" href="../style/forms.css">
     <link rel="stylesheet" href="../style/searchpage.css">
-    <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
+    <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.webp" type="image/webp">
 </head>
 <body>
     <header class="site-header">
         <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
-            <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
+            <img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94">
         </a>
         <nav class="site-nav" aria-label="Mentor navigation">
             <a href="mentor-homepage.php">Dashboard</a>

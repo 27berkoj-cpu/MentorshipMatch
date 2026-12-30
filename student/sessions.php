@@ -70,13 +70,13 @@ function formatDuration($minutes) {
         <link rel="stylesheet" href="../style/navbar.css">
         <link rel="stylesheet" href="../style/forms.css">
         <link rel="stylesheet" href="../style/session.css">
-        <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png"> 
+        <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.webp" type="image/webp"> 
     </head>
     <body>
         <!-- Student nav bar -->
         <header class="site-header">
             <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
-                <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
+                <img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94">
             </a>
             <nav class="site-nav" aria-label="Student navigation">
                 <a href="student-homepage.php">Dashboard</a>
@@ -158,7 +158,7 @@ function formatDuration($minutes) {
 
         <!-- Page footer -->
         <footer class="home-footer">
-        <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
+        <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>
         <small>Chapter Name: Delaware Area Career Center</small><br>
         <small>Team Members: Joshua Berko, Thavael Noel, Shou Lin, Kyle Palermini</small><br>

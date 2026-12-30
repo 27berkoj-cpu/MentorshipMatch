@@ -99,13 +99,13 @@ $picturePath = trim((string) ($student['picture_path'] ?? ''));
     <link rel="stylesheet" href="../style/forms.css">
     <link rel="stylesheet" href="../style/ment-profile.css">
     <link rel="stylesheet" href="../style/report-button.css">
-    <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.png" type="image/png">
+    <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.webp" type="image/webp">
 </head>
 <body>
     <!-- Mentor navigation -->
     <header class="site-header">
         <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
-            <img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94">
+            <img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94">
         </a>
         <nav class="site-nav" aria-label="Mentor navigation">
             <a href="requests.php">&larr; Back to requests</a>
@@ -162,7 +162,7 @@ $picturePath = trim((string) ($student['picture_path'] ?? ''));
 
     <!-- Page footer -->
     <footer class="home-footer">
-        <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.png" alt="MentorshipMatch logo" width="125" height="94"></a>
+        <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>
         <small>Chapter Name: Delaware Area Career Center</small><br>
         <small>Team Members: Joshua Berko, Thavael Noel, Shou Lin, Kyle Palermini</small><br>
