@@ -1,19 +1,19 @@
 <?php
 
 // Load session, database, profile, field, CSRF, and image helpers.
-require_once __DIR__ . '/database/session.php';
-require_once __DIR__ . '/database/server.php';
-require_once __DIR__ . '/database/profile.php';
-require_once __DIR__ . '/database/field.php';
-require_once __DIR__ . '/database/csrf.php';
-require_once __DIR__ . '/database/optimized.php';
+require_once __DIR__ . '/../database/session.php';
+require_once __DIR__ . '/../database/server.php';
+require_once __DIR__ . '/../database/profile.php';
+require_once __DIR__ . '/../database/field.php';
+require_once __DIR__ . '/../database/csrf.php';
+require_once __DIR__ . '/../database/optimized.php';
 
 $role = $_SESSION['user']['role'] ?? $_SESSION['role'] ?? '';
 $userId = (int) ($_SESSION['user']['id'] ?? 0);
 
-// Require a signed-in student or mentor.
+// User needs to be signed in as student or mentor.
 if (!in_array($role, ['student', 'mentor'], true) || $userId <= 0) {
-    header('Location: mainpages/login.html');
+    header('Location: ../mainpages/login.html');
     exit;
 }
 
@@ -193,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pictureUrl = thumbnailProfileUrl(trim((string) ($profile['picture_path'] ?? '')));
 if ($pictureUrl === '') {
-    $pictureUrl = 'Images/user.png';
+    $pictureUrl = '../Images/user.png';
 }
 ?>
 <!DOCTYPE html>
@@ -202,8 +202,8 @@ if ($pictureUrl === '') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Your Profile</title>
-    <link rel="stylesheet" href="style/profile-creation.css">
-    <script src="javascript/profile-creation.js" defer></script>
+    <link rel="stylesheet" href="../style/editprofile.css">
+    <script src="../javascript/profile-creation.js" defer></script>
 </head>
 <body>
     <!-- Profile edit form -->

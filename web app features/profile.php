@@ -9,7 +9,7 @@ $role = $_SESSION['user']['role'] ?? $_SESSION['role'] ?? '';
 $userId = (int) ($_SESSION['user']['id'] ?? 0);
 
 if (!in_array($role, ['student', 'mentor'], true) || $userId <= 0) {
-    header('Location: mainpages/login.html');
+    header('Location: ../mainpages/login.html');
     exit;
 }
 
@@ -54,11 +54,6 @@ $fullName = trim(
      ($profile['last_name'] ?? $_SESSION['user']['last_name'] ?? ''))
 );
 $picturePath = thumbnailProfileUrl(trim((string) ($profile['picture_path'] ?? '')));
-if ($picturePath === '') {
-    $picturePath = 'Images/DefaultProfilePics/DefaultAcc1.png';
-} elseif (str_starts_with($picturePath, '../')) {
-    $picturePath = substr($picturePath, 3);
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -66,32 +61,32 @@ if ($picturePath === '') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Profile</title>
-    <link rel="stylesheet" href="style/dashboard.css">
-    <link rel="stylesheet" href="style/profile.css">
+    <link rel="stylesheet" href="../style/dashboard.css">
+    <link rel="stylesheet" href="../style/profile.css">
     <?php if ($role === 'mentor'): ?>
-        <link rel="stylesheet" href="style/ment-profile.css">
+        <link rel="stylesheet" href="../style/ment-profile.css">
     <?php endif; ?>
-    <link rel="stylesheet" href="style/navbar.css">
-    <link rel="stylesheet" href="style/forms.css">
-    <link rel="icon" href="Images/Logo/MentorshipMatchLogo.webp" type="image/webp">
+    <link rel="stylesheet" href="../style/navbar.css">
+    <link rel="stylesheet" href="../style/forms.css">
+    <link rel="icon" href="../Images/Logo/MentorshipMatchLogo.webp" type="image/webp">
 </head>
 <body>
     <header class="site-header">
-        <a class="site-brand" href="mainpages/index.html" aria-label="MentorshipMatch home">
-            <img src="Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94">
+        <a class="site-brand" href="../mainpages/index.html" aria-label="MentorshipMatch home">
+            <img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94">
         </a>
         <nav class="site-nav" aria-label="<?php echo ucfirst($role); ?> navigation">
             <?php if ($role === 'student'): ?>
-                <a href="student/student-homepage.php">Dashboard</a>
-                <a href="student/browsing-system.php">Find mentors</a>
-                <a href="student/student-booking.php">Book a session</a>
-                <a href="student/sessions.php">Sessions</a>
-                <a href="student/students-report.php">Report</a>
+                <a href="../student/student-homepage.php">Dashboard</a>
+                <a href="../student/browsing-system.php">Find mentors</a>
+                <a href="../student/student-booking.php">Book a session</a>
+                <a href="../student/sessions.php">Sessions</a>
+                <a href="../student/students-report.php">Report</a>
             <?php else: ?>
-                <a href="mentor/mentor-homepage.php">Dashboard</a>
-                <a href="mentor/requests.php">Requests</a>
-                <a href="mentor/view-reviews.php">Reviews</a>
-                <a href="mentor/mentor-report.php">Report</a>
+                <a href="../mentor/mentor-homepage.php">Dashboard</a>
+                <a href="../mentor/requests.php">Requests</a>
+                <a href="../mentor/view-reviews.php">Reviews</a>
+                <a href="../mentor/mentor-report.php">Report</a>
             <?php endif; ?>
             <a class="is-current" href="profile.php" aria-current="page">Profile</a>
             <a class="nav-cta" href="web%20app%20features/Logout.php">Logout</a>
@@ -164,7 +159,7 @@ if ($picturePath === '') {
     </main>
 
     <footer class="home-footer">
-        <a class="footer-logo" href="mainpages/index.html"><img src="Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94"></a>
+        <a class="footer-logo" href="../mainpages/index.html"><img src="../Images/Logo/MentorshipMatchLogo.webp" alt="MentorshipMatch logo" width="125" height="94"></a>
         <p>Helping students connect with guidance, experience, and opportunity.</p>
     </footer>
 </body>

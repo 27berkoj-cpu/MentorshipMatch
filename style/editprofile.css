@@ -1,0 +1,164 @@
+
+/* Apply border-box sizing to all elements */
+* {
+    box-sizing: border-box;
+}
+
+/* General page styling */
+body {
+    margin: 0;
+    padding: 32px 16px;
+    background: #f7faf8;
+    color: #18352d;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Main heading spacing */
+h1 {
+    margin: 0 0 24px;
+}
+
+/* Secondary heading styling */
+h2 {
+    margin: 12px 0 0;
+    font-size: 1.2rem;
+}
+
+/* Center the form and paragraphs while limiting their width */
+form,
+body p {
+    max-width: 600px;
+    margin: 0 auto 16px;
+}
+
+/* Form container styling */
+form {
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #dce8e1;
+    border-radius: 12px;
+}
+
+/* Hide line breaks inside the form */
+form br {
+    display: none;
+}
+
+/* Make labels and fieldset legends bold */
+label,
+legend {
+    font-weight: bold;
+}
+
+/* Display form labels on their own line */
+label[for] {
+    display: block;
+    margin: 16px 0 6px;
+}
+
+/* Text input and textarea styling */
+textarea,
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #c6d8d0;
+    border-radius: 8px;
+    font: inherit;
+}
+
+/* Textarea sizing */
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* Group related form options */
+fieldset {
+    margin: 20px 0 0;
+    padding: 16px;
+    border: 1px solid #dce8e1;
+    border-radius: 8px;
+}
+
+/* Style interest options as rounded labels */
+.interests {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px;
+    padding: 6px 12px;
+    border: 1px solid #c6d8d0;
+    border-radius: 999px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+/* Change checkbox color to green */
+input[type="checkbox"] {
+    accent-color: #236b58;
+}
+
+/* Center content inside the container */
+.container {
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* PFP photo styling (I added a green border)*/
+#photo {
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin: 16px auto;
+    border-radius: 50%;
+    border: 3px solid #54ae91;
+    object-fit: cover;
+}
+
+/* Prevent the file input from exceeding its container */
+#file {
+    max-width: 100%;
+}
+
+/* Submit button styling */
+input[type="submit"] {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    background: #236b58;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Change submit button color when hovered */
+input[type="submit"]:hover {
+    background: #18352d;
+}
+
+/* Highlight elements when focused using a keyboard */
+:focus-visible {
+    outline: 3px solid #54ae91;
+    outline-offset: 2px;
+}
+
+/* Error message styling */
+[role="alert"] {
+    color: #a32d2d;
+}
+
+/* Success or status message styling */
+[role="status"] {
+    color: #236b58;
+    font-weight: bold;
+}
+
+/* Adjust form padding for smaller screens */
+@media (max-width: 640px) {
+    form {
+        padding: 20px;
+    }
+}
