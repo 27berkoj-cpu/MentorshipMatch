@@ -200,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 <a class="is-current" href="student-booking.php" aria-current="page">Book a session</a>
                 <a href="sessions.php">Sessions</a>
                 <a href="students-report.php">Report</a>
-                <a href="../web%20app%20features/profile.php">Profile</a>
+                <a href="../web app features/profile.php">Profile</a>
                 <?php if (isset($_SESSION['user'])): ?>
                     <a class="nav-cta" href="../web%20app%20features/Logout.php">Logout</a>
                 <?php endif; ?>
